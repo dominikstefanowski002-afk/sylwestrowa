@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sylwestrowa Familiada — Tablica TV i Pilot WebRTC</title>
+  <!-- Opcjonalne czcionki retro LED z solidnymi fallbackami offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- PeerJS (WebRTC) i QRCode.js z bezpiecznymi fallbackami w JS -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    /* =====================================================================
+       ZMIENNE KOLORYSTYCZNE — KULTOWA TABLICA LED "FAMILIADA"
+    ===================================================================== */
+    :root {
+      --bg-void: #03050a;
+      --bg-board: #080c16;
+      --bg-tile: #0d1322;
+      --bezel-outer: #1e2433;
+      --bezel-inner: #6e541e;
+      --led-yellow: #ffd43b;
+      --led-amber: #ffc107;
+      --led-gold: #ffae00;
+      --led-glow: rgba(255, 212, 59, 0.55);
+      --led-red: #ff2a2a;
+      --led-red-glow: rgba(255, 42, 42, 0.72);
+      --led-green: #22c55e;
+      --led-blue: #38bdf8;
+      --text-muted: #9aa3b8;
+      --font-display: 'Chakra Petch', 'Courier New', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Courier New', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-void);
+      color: var(--led-yellow);
+      font-family: var(--font-display);
+      overflow-x: hidden;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Tekstura matrycy LED */
+    .led-grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background-image:
+        radial-gradient(rgba(0, 0, 0, 0.42) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 212, 59, 0.015), rgba(0, 0, 0, 0.14));
+      background-size: 4px 4px, 100% 100%;
+    }
+
+    .led-text {
+      color: var(--led-yellow);
+      text-shadow: 0 0 8px rgba(255, 212, 59, 0.48), 0 0 22px rgba(255, 193, 7, 0.22);
+    }
+
+    /* Canvas na konfetti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 190;
+    }
+
+    /* =====================================================================
+       EKRAN TV (16:9)
+    ===================================================================== */
+    #tv-app {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(8px, 1.4vw, 16px);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 193, 7, 0.14), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(22, 52, 110, 0.24), transparent 55%),
+        var(--bg-void);
+    }
+
+    /* Wskazówka odblokowania dźwięku */
+    #audio-unlock-hint {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 260;
+      background: rgba(15, 21, 34, 0.94);
+      border: 1.5px solid var(--led-yellow);
+      color: var(--led-yellow);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.75);
+    }
+
+    /* Dyskretny badge kodu pokoju w rogu TV */
+    #tv-corner-badge {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 40;
+      background: rgba(8, 12, 22, 0.88);
+      border: 1.5px solid rgba(255, 212, 59, 0.4);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: #f5e9bd;
+      backdrop-filter: blur(4px);
+    }
+    #tv-corner-badge.hidden { display: none; }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #fbbf24;
+      box-shadow: 0 0 8px #fbbf24;
+    }
+    .status-dot.ok { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .status-dot.err { background: #ff2a2a; box-shadow: 0 0 8px #ff2a2a; }
+
+    .board-frame {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1720px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--bg-board);
+      border: 4px solid var(--bezel-outer);
+      box-shadow:
+        0 0 0 2px var(--bezel-inner),
+        0 0 55px rgba(255, 193, 7, 0.12),
+        inset 0 0 70px rgba(0, 0, 0, 0.92);
+      border-radius: 18px;
+      padding: clamp(10px, 1.5vw, 22px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tv-header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: clamp(8px, 1.1vw, 14px);
+      border-bottom: 2px solid rgba(255, 212, 59, 0.22);
+    }
+
+    .show-title {
+      font-size: clamp(1.05rem, 2.2vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0;
+      line-height: 1.05;
+    }
+
+    .round-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: clamp(0.7rem, 0.95vw, 0.92rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 212, 59, 0.1);
+      border: 1.5px solid rgba(255, 212, 59, 0.45);
+      color: var(--led-yellow);
+    }
+
+    .badge-steal {
+      background: rgba(255, 42, 42, 0.2);
+      border-color: var(--led-red);
+      color: #ff8b8b;
+      animation: pulseUrgent 0.8s infinite alternate;
+    }
+
+    .bank-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #04070d;
+      border: 3px solid var(--led-amber);
+      border-radius: 14px;
+      padding: clamp(6px, 0.8vw, 10px) clamp(18px, 3vw, 44px);
+      box-shadow: 0 0 24px rgba(255, 193, 7, 0.28), inset 0 0 18px rgba(0, 0, 0, 0.95);
+      min-width: clamp(140px, 16vw, 240px);
+    }
+
+    .bank-label {
+      font-family: var(--font-mono);
+      font-size: clamp(0.65rem, 0.9vw, 0.86rem);
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .bank-value {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 4.1vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .bank-sub {
+      font-family: var(--font-mono);
+      font-size: clamp(0.65rem, 0.85vw, 0.82rem);
+      color: #d6b65a;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tv-small {
+      background: rgba(255, 212, 59, 0.08);
+      border: 1.5px solid rgba(255, 212, 59, 0.35);
+      color: var(--led-yellow);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-tv-small:hover { background: rgba(255, 212, 59, 0.22); border-color: var(--led-yellow); }
+
+    .question-banner {
+      margin-top: clamp(8px, 1.1vw, 14px);
+      padding: clamp(8px, 1vw, 13px) clamp(14px, 2vw, 24px);
+      background: linear-gradient(180deg, rgba(255, 212, 59, 0.09), rgba(255, 193, 7, 0.03));
+      border: 1.5px solid rgba(255, 212, 59, 0.28);
+      border-radius: 12px;
+      text-align: center;
+      font-size: clamp(1rem, 2vw, 1.8rem);
+      font-weight: 700;
+    }
+    .question-banner.hidden-q { display: none; }
+
+    .status-ribbon {
+      margin-top: 8px;
+      padding: 7px 16px;
+      border-radius: 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: clamp(0.85rem, 1.4vw, 1.25rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: none;
+    }
+    .status-ribbon.steal {
+      display: block;
+      background: rgba(255, 42, 42, 0.2);
+      border: 2px solid var(--led-red);
+      color: #ff9c9c;
+    }
+    .status-ribbon.qualified {
+      display: block;
+      background: linear-gradient(90deg, rgba(255, 193, 7, 0.28), rgba(255, 212, 59, 0.45), rgba(255, 193, 7, 0.28));
+      border: 2px solid var(--led-yellow);
+      color: #fff8d6;
+      box-shadow: 0 0 32px rgba(255, 212, 59, 0.45);
+    }
+
+    .game-stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(150px, 20%) 1fr minmax(150px, 20%);
+      gap: clamp(10px, 1.5vw, 22px);
+      align-items: stretch;
+      margin-top: clamp(10px, 1.3vw, 16px);
+      min-height: 0;
+    }
+
+    .team-panel {
+      background: #050810;
+      border: 2.5px solid rgba(255, 212, 59, 0.25);
+      border-radius: 16px;
+      padding: clamp(10px, 1.4vw, 18px) clamp(8px, 1vw, 14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.25s ease;
+    }
+    .team-panel.active {
+      border-color: var(--led-yellow);
+      box-shadow: 0 0 28px rgba(255, 212, 59, 0.28), inset 0 0 24px rgba(255, 212, 59, 0.08);
+    }
+    .team-panel.stealing {
+      border-color: var(--led-red);
+      box-shadow: 0 0 28px rgba(255, 42, 42, 0.35), inset 0 0 24px rgba(255, 42, 42, 0.1);
+    }
+
+    .team-active-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: transparent;
+      border: 1px solid transparent;
+    }
+    .team-panel.active .team-active-pill {
+      background: rgba(255, 212, 59, 0.18);
+      border-color: var(--led-yellow);
+      color: var(--led-yellow);
+    }
+    .team-panel.stealing .team-active-pill {
+      background: rgba(255, 42, 42, 0.22);
+      border-color: var(--led-red);
+      color: #ff9c9c;
+    }
+
+    .team-name {
+      font-size: clamp(0.95rem, 1.7vw, 1.65rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 0.05em;
+      word-break: break-word;
+      line-height: 1.15;
+    }
+
+    .team-score {
+      font-family: var(--font-mono);
+      font-size: clamp(2.4rem, 5vw, 5rem);
+      font-weight: 800;
+      line-height: 1;
+      text-align: center;
+      padding: 12px 6px;
+      width: 100%;
+      background: rgba(255, 212, 59, 0.04);
+      border: 1.5px solid rgba(255, 212, 59, 0.18);
+      border-radius: 12px;
+    }
+
+    .team-goal-mini {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .strike-slots { display: flex; gap: clamp(6px, 0.8vw, 12px); justify-content: center; width: 100%; }
+    .strike-slot {
+      width: clamp(32px, 3.2vw, 48px);
+      height: clamp(32px, 3.2vw, 48px);
+      border-radius: 10px;
+      border: 2px solid rgba(255, 42, 42, 0.25);
+      background: rgba(255, 0, 0, 0.04);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono);
+      font-size: clamp(1.3rem, 2.2vw, 2rem);
+      font-weight: 800;
+      color: transparent;
+    }
+    .strike-slot.on {
+      border-color: var(--led-red);
+      background: rgba(255, 42, 42, 0.2);
+      color: var(--led-red);
+      text-shadow: 0 0 12px var(--led-red-glow);
+      box-shadow: 0 0 16px rgba(255, 42, 42, 0.35);
+    }
+
+    .answers-board {
+      background: #04070e;
+      border: 3px solid rgba(255, 212, 59, 0.36);
+      border-radius: 16px;
+      padding: clamp(10px, 1.3vw, 18px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(8px, 1vw, 12px);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.95);
+    }
+
+    .answer-row {
+      display: grid;
+      grid-template-columns: clamp(38px, 4vw, 58px) 1fr clamp(64px, 7vw, 108px);
+      align-items: center;
+      gap: 10px;
+      min-height: clamp(46px, 6.2vh, 72px);
+      padding: 6px clamp(12px, 1.6vw, 22px);
+      border-radius: 10px;
+      background: var(--bg-tile);
+      border: 2px solid rgba(255, 212, 59, 0.22);
+      cursor: pointer;
+    }
+    .answer-row.revealed {
+      background: linear-gradient(90deg, rgba(255, 212, 59, 0.16), rgba(255, 193, 7, 0.06));
+      border-color: var(--led-yellow);
+      animation: ledFlipIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .answer-row.revealed-bonus {
+      border-color: rgba(255, 193, 7, 0.55);
+      background: linear-gradient(90deg, rgba(255, 193, 7, 0.09), rgba(255, 193, 7, 0.03));
+    }
+
+    @keyframes ledFlipIn {
+      0% { transform: scaleY(0.15); opacity: 0.4; filter: brightness(1.8); }
+      60% { transform: scaleY(1.03); opacity: 1; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .ans-num {
+      font-family: var(--font-mono);
+      font-size: clamp(1.3rem, 2.4vw, 2.3rem);
+      font-weight: 800;
+      color: var(--led-amber);
+      text-align: center;
+      border-right: 2px solid rgba(255, 212, 59, 0.2);
+      padding-right: 8px;
+    }
+    .ans-text {
+      font-size: clamp(1.05rem, 2.25vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ans-dots {
+      font-family: var(--font-mono);
+      font-size: clamp(1rem, 1.8vw, 1.6rem);
+      letter-spacing: 0.18em;
+      color: rgba(255, 212, 59, 0.24);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ans-pts {
+      font-family: var(--font-mono);
+      font-size: clamp(1.3rem, 2.4vw, 2.3rem);
+      font-weight: 800;
+      text-align: right;
+      border-left: 2px solid rgba(255, 212, 59, 0.2);
+      padding-left: 10px;
+    }
+    .ans-pts.hidden-pts { color: rgba(255, 212, 59, 0.26); }
+
+    /* FINAŁ */
+    .final-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 1.6vw, 20px); margin-top: 12px; }
+    .final-top-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }
+    .final-timer-box { background: #04070d; border: 3px solid var(--led-amber); border-radius: 14px; padding: 8px 28px; text-align: center; }
+    .final-timer-val { font-family: var(--font-mono); font-size: clamp(2.4rem, 4.8vw, 4.4rem); font-weight: 800; line-height: 1; }
+    .final-timer-val.urgent { color: var(--led-red); animation: pulseUrgent 0.55s infinite alternate; }
+    @keyframes pulseUrgent { from { opacity: 1; } to { opacity: 0.45; } }
+    .final-columns { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2vw, 30px); }
+    .final-col { background: #04070e; border: 2.5px solid rgba(255, 212, 59, 0.32); border-radius: 16px; padding: clamp(12px, 1.5vw, 20px); display: flex; flex-direction: column; gap: 10px; }
+    .final-col-header { display: flex; justify-content: space-between; align-items: center; font-size: clamp(1rem, 1.6vw, 1.45rem); font-weight: 700; padding-bottom: 8px; border-bottom: 2px solid rgba(255, 212, 59, 0.2); }
+    .final-row { display: grid; grid-template-columns: 1fr clamp(64px, 7vw, 96px); gap: 10px; align-items: center; min-height: clamp(46px, 6vh, 66px); padding: 6px 14px; border-radius: 10px; background: var(--bg-tile); border: 2px solid rgba(255, 212, 59, 0.22); }
+    .final-row.revealed { border-color: var(--led-yellow); background: linear-gradient(90deg, rgba(255, 212, 59, 0.14), rgba(255, 193, 7, 0.05)); }
+    .final-ans-text { font-size: clamp(1rem, 1.85vw, 1.7rem); font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .final-pts-val { font-family: var(--font-mono); font-size: clamp(1.2rem, 2vw, 1.9rem); font-weight: 800; text-align: right; border-left: 2px solid rgba(255, 212, 59, 0.2); padding-left: 10px; }
+    .final-sum-bar { background: #04070d; border: 3px solid var(--led-yellow); border-radius: 14px; padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .final-progress-wrap { flex: 1; height: 18px; background: #141a28; border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(255, 212, 59, 0.35); }
+    .final-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff9900, #ffd43b, #fff2a6); transition: width 0.4s ease; }
+    .final-sum-num { font-family: var(--font-mono); font-size: clamp(1.7rem, 3vw, 2.8rem); font-weight: 800; white-space: nowrap; }
+
+    /* =====================================================================
+       DOLNY PASEK STEROWANIA NA TV
+    ===================================================================== */
+    #host-bar {
+      position: relative;
+      z-index: 30;
+      max-width: 1720px;
+      width: 100%;
+      margin: 10px auto 0;
+      background: #0d121d;
+      border: 1.5px solid rgba(255, 212, 59, 0.35);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+    }
+    #host-bar.collapsed { display: none; }
+
+    .bar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    .ctrl-btn {
+      background: #171e2e;
+      border: 1.5px solid rgba(255, 212, 59, 0.3);
+      color: #f5e9bd;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+    .ctrl-btn:hover { background: #232c42; border-color: var(--led-yellow); color: var(--led-yellow); }
+    .ctrl-btn.primary { background: linear-gradient(180deg, #ffda3b, #e0a500); color: #111; border-color: #ffe87a; }
+    .ctrl-btn.danger { background: rgba(255, 42, 42, 0.16); border-color: rgba(255, 42, 42, 0.65); color: #ff8080; }
+    .ctrl-btn.active-state { background: rgba(255, 212, 59, 0.24); border-color: var(--led-yellow); color: var(--led-yellow); }
+
+    /* =====================================================================
+       TRYB PILOT NA TELEFONIE (?pilot=KOD)
+    ===================================================================== */
+    #pilot-app {
+      display: none;
+      min-height: 100vh;
+      background: #070b12;
+      color: #f5ecd0;
+      padding-bottom: 76px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .pilot-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0e1422;
+      border-bottom: 2px solid rgba(255, 212, 59, 0.3);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pilot-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pilot-scores-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pilot-team-pill {
+      background: #151e30;
+      border: 1.5px solid rgba(255, 212, 59, 0.25);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .pilot-team-pill.active { border-color: var(--led-yellow); background: rgba(255, 212, 59, 0.16); }
+
+    .pilot-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; max-width: 720px; margin: 0 auto; }
+
+    .pilot-card {
+      background: #111827;
+      border: 1.5px solid rgba(255, 212, 59, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .pilot-ans-btn {
+      width: 100%;
+      min-height: 52px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 212, 59, 0.35);
+      background: #182236;
+      color: #fff5cc;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .pilot-ans-btn.is-revealed {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: #22c55e;
+      color: #86efac;
+      opacity: 0.8;
+    }
+
+    .pilot-big-btn {
+      min-height: 48px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 700;
+      border: 1.5px solid rgba(255, 212, 59, 0.35);
+      background: #192338;
+      color: #fff5d1;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pilot-big-btn.primary { background: linear-gradient(180deg, #ffda3b, #e0a500); color: #111; border-color: #ffe87a; }
+    .pilot-big-btn.danger { background: rgba(255, 42, 42, 0.22); border-color: #ff4444; color: #ff9c9c; }
+    .pilot-big-btn.active { border-color: var(--led-yellow); background: rgba(255, 212, 59, 0.24); color: var(--led-yellow); }
+
+    .pilot-tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: 64px;
+      background: #0d1320;
+      border-top: 2px solid rgba(255, 212, 59, 0.35);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .pilot-tab-btn {
+      background: transparent;
+      border: 0;
+      color: #9aa3b8;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .pilot-tab-btn.active { color: var(--led-yellow); background: rgba(255, 212, 59, 0.1); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* =====================================================================
+       OVERLAY DŻINGLA, X, POWTÓRKI I MODALE
+    ===================================================================== */
+    #jingle-overlay { position: fixed; z-index: 140; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    #jingle-overlay.mode-video { inset: 0; background: rgba(3, 5, 10, 0.9); backdrop-filter: blur(6px); padding: 20px; }
+    #jingle-overlay.mode-bg { right: 18px; bottom: 84px; width: 220px; background: #080c16; border: 2px solid var(--led-yellow); border-radius: 12px; padding: 8px; }
+    #jingle-overlay.show { display: flex; }
+    .jingle-frame-wrap { width: 100%; max-width: 820px; aspect-ratio: 16 / 9; background: #000; border: 3px solid var(--led-yellow); border-radius: 14px; overflow: hidden; }
+    #yt-jingle-player, #local-jingle-video { width: 100%; height: 100%; border: 0; display: block; }
+
+    #strike-overlay {
+      position: fixed; inset: 0; z-index: 170; display: none;
+      align-items: center; justify-content: center; gap: clamp(14px, 3vw, 40px);
+      background: rgba(12, 0, 0, 0.8); backdrop-filter: blur(4px); cursor: pointer;
+    }
+    #strike-overlay.show { display: flex; animation: strikeShake 0.42s ease; }
+    .big-x-box {
+      width: clamp(120px, 22vw, 270px); height: clamp(150px, 28vw, 330px);
+      border: clamp(8px, 1.4vw, 18px) solid var(--led-red); border-radius: 22px;
+      background: rgba(35, 0, 0, 0.92);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: clamp(6rem, 15vw, 15rem); font-weight: 800;
+      color: var(--led-red); text-shadow: 0 0 36px var(--led-red-glow);
+    }
+    @keyframes strikeShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-16px); }
+      40% { transform: translateX(16px); }
+      60% { transform: translateX(-10px); }
+      80% { transform: translateX(10px); }
+    }
+
+    #repeat-banner {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 175;
+      display: none; padding: 22px 54px; border-radius: 18px;
+      border: 6px solid #ff6a00; background: rgba(24, 8, 0, 0.96); color: #ff9d00;
+      font-family: var(--font-mono); font-size: clamp(2.2rem, 6vw, 5rem); font-weight: 800;
+    }
+    #repeat-banner.show { display: block; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 220; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #101624; border: 2px solid var(--led-amber); border-radius: 16px; width: 100%; max-width: 920px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; color: #f5ecd0; }
+    .modal-header { padding: 14px 20px; border-bottom: 1.5px solid rgba(255, 212, 59, 0.25); display: flex; justify-content: space-between; align-items: center; background: #161e30; }
+    .modal-header h2 { margin: 0; font-size: 1.2rem; color: var(--led-yellow); }
+    .modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer { padding: 12px 20px; border-top: 1.5px solid rgba(255, 212, 59, 0.2); display: flex; justify-content: flex-end; gap: 8px; background: #161e30; flex-wrap: wrap; }
+
+    .input-field, .select-field {
+      background: #070b14; border: 1.5px solid rgba(255, 212, 59, 0.3); color: #fff5d1;
+      border-radius: 8px; padding: 8px 10px; font-family: var(--font-display); font-size: 0.92rem; width: 100%;
+    }
+    .room-code-big {
+      font-family: var(--font-mono); font-size: 3.4rem; font-weight: 800;
+      letter-spacing: 0.22em; color: var(--led-yellow); text-shadow: 0 0 20px var(--led-glow);
+      text-align: center;
+    }
+    #qr-container { background: #fff; padding: 14px; border-radius: 14px; display: inline-flex; justify-content: center; align-items: center; margin: 0 auto; }
+
+    #toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); z-index: 300;
+      background: #131926; border: 2px solid var(--led-yellow); color: var(--led-yellow);
+      padding: 10px 20px; border-radius: 999px; font-weight: 700; display: none; white-space: nowrap;
+    }
+    #toast.show { display: block; }
+
+    @media (max-width: 900px) {
+      .tv-header { grid-template-columns: 1fr; text-align: center; }
+      .round-meta, .header-actions { justify-content: center; }
+      .game-stage { grid-template-columns: 1fr 1fr; }
+      .answers-board { grid-column: 1 / -1; order: -1; }
+      .final-columns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="led-grid-overlay"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Wskazówka odblokowania audio -->
+  <div id="audio-unlock-hint">🔊 Kliknij raz w stronę, aby odblokować dźwięk</div>
+
+  <!-- Dyskretny wskaźnik kodu pokoju w rogu TV -->
+  <div id="tv-corner-badge" title="Kliknij, aby otworzyć QR dla Pilota">
+    <span class="status-dot" id="corner-dot"></span>
+    <span>KOD: <strong id="corner-code">----</strong></span>
+  </div>
+
+  <!-- =====================================================================
+       EKRAN TV (DOMYŚLNY)
+  ===================================================================== -->
+  <div id="tv-app">
+    <div class="board-frame">
+      <header class="tv-header">
+        <div>
+          <h1 class="show-title led-text" id="tv-show-title">SYLWESTROWA FAMILIADA</h1>
+          <div class="round-meta">
+            <span class="badge" id="tv-round-badge">R1 • ×1</span>
+            <span class="badge" id="tv-phase-badge">POJEDYNEK</span>
+          </div>
+        </div>
+
+        <div class="bank-box">
+          <div class="bank-label" id="tv-bank-label">SUMA</div>
+          <div class="bank-value led-text" id="tv-bank-value">0</div>
+          <div class="bank-sub" id="tv-bank-sub">suma: 0 × 1</div>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn-tv-small" id="btn-open-pilot-modal">📱 Pilot (QR)</button>
+          <button class="btn-tv-small" id="btn-switch-to-pilot-ui">📲 Tryb Pilot (Telefon)</button>
+        </div>
+      </header>
+
+      <div class="question-banner led-text" id="tv-question-banner"></div>
+      <div class="status-ribbon" id="tv-status-ribbon"></div>
+
+      <!-- Rundy Główne -->
+      <main class="game-stage" id="tv-main-stage">
+        <aside class="team-panel" id="panel-team-a">
+          <div class="team-active-pill" id="pill-team-a">PRZY ODPOWIEDZI</div>
+          <div class="team-name led-text" id="tv-name-a">Drużyna 1</div>
+          <div class="team-score led-text" id="tv-score-a">0</div>
+          <div class="team-goal-mini" id="tv-goal-a">Do finału: 301 pkt</div>
+          <div class="strike-slots" id="strikes-a">
+            <div class="strike-slot">X</div><div class="strike-slot">X</div><div class="strike-slot">X</div>
+          </div>
+        </aside>
+
+        <section class="answers-board" id="tv-answers-board"></section>
+
+        <aside class="team-panel" id="panel-team-b">
+          <div class="team-active-pill" id="pill-team-b">PRZY ODPOWIEDZI</div>
+          <div class="team-name led-text" id="tv-name-b">Drużyna 2</div>
+          <div class="team-score led-text" id="tv-score-b">0</div>
+          <div class="team-goal-mini" id="tv-goal-b">Do finału: 301 pkt</div>
+          <div class="strike-slots" id="strikes-b">
+            <div class="strike-slot">X</div><div class="strike-slot">X</div><div class="strike-slot">X</div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Finał -->
+      <main class="final-stage" id="tv-final-stage" style="display:none;">
+        <div class="final-top-bar">
+          <div class="badge" id="tv-final-team-badge" style="justify-self:start;">FINAŁ • CEL: 200 PKT</div>
+          <div class="final-timer-box">
+            <div class="bank-label" id="tv-final-timer-label">GRACZ 1 • CZAS</div>
+            <div class="final-timer-val led-text" id="tv-final-timer">20</div>
+          </div>
+          <div class="badge" id="tv-final-privacy-badge" style="justify-self:end;">ODPOWIEDZI WIDOCZNE</div>
+        </div>
+        <div class="status-ribbon qualified" id="tv-final-win-banner" style="display:none;"></div>
+        <div class="final-columns">
+          <div class="final-col">
+            <div class="final-col-header led-text"><span id="tv-final-p1-name">GRACZ 1</span><span id="tv-final-sum-p1">0 PKT</span></div>
+            <div id="tv-final-col-p1" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <div class="final-col">
+            <div class="final-col-header led-text"><span id="tv-final-p2-name">GRACZ 2</span><span id="tv-final-sum-p2">0 PKT</span></div>
+            <div id="tv-final-col-p2" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+        <div class="final-sum-bar">
+          <div class="bank-label">SUMA / 200 PKT</div>
+          <div class="final-progress-wrap"><div class="final-progress-fill" id="tv-final-progress"></div></div>
+          <div class="final-sum-num led-text" id="tv-final-total">0 / 200</div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Pasek sterowania TV -->
+    <nav id="host-bar">
+      <div class="bar-group">
+        <button class="ctrl-btn primary" id="bar-pilot-qr">📱 Pilot (QR)</button>
+        <button class="ctrl-btn" id="bar-local-panel">🪟 Panel 2. okno</button>
+        <button class="ctrl-btn" id="bar-jingle">🎵 Dżingiel</button>
+        <button class="ctrl-btn" id="bar-editor">⚙️ Edytor pytań</button>
+      </div>
+      <div class="bar-group">
+        <button class="ctrl-btn" id="bar-toggle-mode">🏆 Finał / Runda</button>
+        <button class="ctrl-btn" id="bar-fullscreen">⛶ Pełny ekran (F)</button>
+        <button class="ctrl-btn" id="bar-hide">👁 Ukryj (H)</button>
+        <button class="ctrl-btn" id="bar-mute">🔊 Dźwięk ON</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- =====================================================================
+       EKRAN PILOTA NA TELEFONIE (?pilot=KOD) I PANELU LOKALNEGO (?host=local)
+  ===================================================================== -->
+  <div id="pilot-app"></div>
+
+  <!-- OVERLAY DŻINGLA -->
+  <div id="jingle-overlay" class="mode-video">
+    <div class="jingle-frame-wrap">
+      <div id="yt-jingle-player"></div>
+      <video id="local-jingle-video" style="display:none;" playsinline></video>
+    </div>
+    <button class="ctrl-btn danger" id="btn-stop-jingle">⏹ Zatrzymaj dżingiel</button>
+  </div>
+
+  <!-- OVERLAY X I POWTÓRKA -->
+  <div id="strike-overlay"></div>
+  <div id="repeat-banner">DUBEL! BYŁO!</div>
+
+  <!-- MODAL: POŁĄCZ TELEFON (PILOT QR) -->
+  <div class="modal-backdrop" id="modal-pilot">
+    <div class="modal-card" style="max-width:520px;text-align:center;">
+      <div class="modal-header">
+        <h2>📱 Połącz telefon (Pilot)</h2>
+        <button class="ctrl-btn" data-close="modal-pilot">✖ Zamknij</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:0.95rem;color:#cbd5e1;">Zeskanuj kod QR aparatem w telefonie lub wpisz kod pokoju:</div>
+        <div class="room-code-big" id="modal-room-code">----</div>
+        <div id="qr-container"><div style="color:#111;font-size:0.85rem;">Ładowanie QR...</div></div>
+        <div id="modal-peer-status" style="font-weight:700;font-size:0.95rem;color:#fbbf24;">Oczekiwanie na telefon...</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="ctrl-btn primary" id="btn-copy-pilot-link">📋 Kopiuj link dla pilota</button>
+          <button class="ctrl-btn" id="btn-new-room-code">🔄 Nowy kod</button>
+        </div>
+        <div style="font-size:0.8rem;color:#9aa3b8;">
+          Wskazówka: Jeśli telefon i laptop są na restrykcyjnym Wi-Fi, użyj hotspota w telefonie lub otwórz ten sam adres w drugim oknie na laptopie.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDYTOR PYTAŃ I DŻINGLA -->
+  <div class="modal-backdrop" id="modal-editor">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚙️ Edytor pytań, drużyn i dżingla</h2>
+        <button class="ctrl-btn" data-close="modal-editor">✖ Zamknij</button>
+      </div>
+      <div class="modal-body" id="editor-body"></div>
+      <div class="modal-footer">
+        <button class="ctrl-btn" id="btn-export-json">⬇️ Eksport JSON</button>
+        <label class="ctrl-btn" style="cursor:pointer;">
+          ⬆️ Import JSON
+          <input type="file" id="input-import-json" accept=".json" style="display:none;" />
+        </label>
+        <button class="ctrl-btn danger" id="btn-restore-defaults">↺ Domyślne pytania</button>
+        <button class="ctrl-btn danger" id="btn-reset-game">🗑️ Nowa gra</button>
+        <button class="ctrl-btn primary" id="btn-save-editor">💾 Zapisz zmiany</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'familiada_sylwester_v3';
+      const ROOM_KEY = 'familiada_room_code_v3';
+      const BC_NAME = 'familiada_sylwester_bc_v3';
+      const YT_VIDEO_ID = '-XNa0ADaTu4';
+      const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // bez 0/O/1/I
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const isLocalHost = urlParams.get('host') === 'local';
+      let pilotRoomCode = (urlParams.get('pilot') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+      let appMode = isLocalHost ? 'local-host' : (urlParams.has('pilot') ? 'pilot' : 'tv');
+
+      /* =====================================================================
+         1. DOMYŚLNA BAZA 10 PYTAŃ (100 PKT KAŻDE) + 5 FINAŁOWYCH
+      ===================================================================== */
+      function defaultMult(i) { return i <= 2 ? 1 : (i === 3 ? 2 : 3); }
+
+      function getDefaultState() {
+        return {
+          showTitle: 'SYLWESTROWA FAMILIADA',
+          prizeName: 'Szampan i Chwała Sylwestra!',
+          teamA: { name: 'Drużyna 1', score: 0, strikes: 0 },
+          teamB: { name: 'Drużyna 2', score: 0, strikes: 0 },
+          activeTeam: 'none',
+          originalTeam: 'none',
+          phase: 'faceoff', // faceoff | play | steal | ended
+          mode: 'main',     // main | final
+          currentRound: 0,
+          showQuestionOnTV: true,
+          soundMuted: false,
+          soundVolume: 0.85,
+          jingleMode: 'video', // video | bg
+          jingleSource: 'youtube', // youtube | local | synth
+          jingleLastError: '',
+          qualifiedAnnounced: { A: false, B: false },
+          mainRounds: [
+            { question: 'Postanowienie noworoczne, które najszybciej porzucamy?', multiplier: 1, answers: [
+              { text: 'Siłownia i ćwiczenia', points: 36, revealed: false, bonus: false },
+              { text: 'Dieta / zero słodyczy', points: 24, revealed: false, bonus: false },
+              { text: 'Wcześniejsze wstawanie', points: 14, revealed: false, bonus: false },
+              { text: 'Nauka języka', points: 11, revealed: false, bonus: false },
+              { text: 'Oszczędzanie', points: 9, revealed: false, bonus: false },
+              { text: 'Mniej telefonu', points: 6, revealed: false, bonus: false }
+            ]},
+            { question: 'Czego najczęściej brakuje po północy na domówce?', multiplier: 1, answers: [
+              { text: 'Lodu do drinków', points: 32, revealed: false, bonus: false },
+              { text: 'Szampana / alkoholu', points: 26, revealed: false, bonus: false },
+              { text: 'Jedzenia / przekąsek', points: 18, revealed: false, bonus: false },
+              { text: 'Czystych szklanek', points: 14, revealed: false, bonus: false },
+              { text: 'Siły i energii', points: 10, revealed: false, bonus: false }
+            ]},
+            { question: 'Co najczęściej robimy tuż przed północą w Sylwestra?', multiplier: 1, answers: [
+              { text: 'Odliczamy sekundy', points: 34, revealed: false, bonus: false },
+              { text: 'Otwieramy szampana', points: 24, revealed: false, bonus: false },
+              { text: 'Składamy życzenia', points: 16, revealed: false, bonus: false },
+              { text: 'Robimy zdjęcia', points: 11, revealed: false, bonus: false },
+              { text: 'Wychodzimy na zewnątrz', points: 9, revealed: false, bonus: false },
+              { text: 'Patrzymy w TV / telefon', points: 6, revealed: false, bonus: false }
+            ]},
+            { question: 'Czego NIE chcesz usłyszeć od sąsiada 1 stycznia rano?', multiplier: 2, answers: [
+              { text: 'Było trochę za głośno', points: 34, revealed: false, bonus: false },
+              { text: 'Wezwałem policję', points: 26, revealed: false, bonus: false },
+              { text: 'Zaraz zaczynam remont', points: 18, revealed: false, bonus: false },
+              { text: 'Zostawiłeś otwarte drzwi', points: 12, revealed: false, bonus: false },
+              { text: 'Pamiętasz co wczoraj robiłeś?', points: 10, revealed: false, bonus: false }
+            ]},
+            { question: 'Co kupuje się w sklepie w ostatniej chwili 31 grudnia?', multiplier: 3, answers: [
+              { text: 'Szampana / prosecco', points: 38, revealed: false, bonus: false },
+              { text: 'Chipsy i przekąski', points: 24, revealed: false, bonus: false },
+              { text: 'Lód / napoje', points: 16, revealed: false, bonus: false },
+              { text: 'Zimne ognie / fajerwerki', points: 12, revealed: false, bonus: false },
+              { text: 'Majonez do sałatki', points: 10, revealed: false, bonus: false }
+            ]},
+            { question: 'Rzecz, którą najłatwiej zgubić na imprezie sylwestrowej?', multiplier: 3, answers: [
+              { text: 'Telefon', points: 30, revealed: false, bonus: false },
+              { text: 'Kieliszek / szklanka', points: 24, revealed: false, bonus: false },
+              { text: 'Kurtka / szalik', points: 18, revealed: false, bonus: false },
+              { text: 'Klucze', points: 15, revealed: false, bonus: false },
+              { text: 'Portfel / karta', points: 13, revealed: false, bonus: false }
+            ]},
+            { question: 'Czego najbardziej cieszymy się 1 stycznia?', multiplier: 3, answers: [
+              { text: 'Że można dłużej pospać', points: 34, revealed: false, bonus: false },
+              { text: 'Dzień wolny od pracy', points: 25, revealed: false, bonus: false },
+              { text: 'Resztki jedzenia', points: 16, revealed: false, bonus: false },
+              { text: 'Skoki / koncert w TV', points: 11, revealed: false, bonus: false },
+              { text: 'Brak kaca', points: 8, revealed: false, bonus: false },
+              { text: 'Nowy Rok / czysty start', points: 6, revealed: false, bonus: false }
+            ]},
+            { question: 'Wymówka, żeby nie iść na imprezę sylwestrową?', multiplier: 3, answers: [
+              { text: 'Jestem chory', points: 32, revealed: false, bonus: false },
+              { text: 'Zostaję w domu / śpię', points: 24, revealed: false, bonus: false },
+              { text: 'Nie mam z kim iść', points: 18, revealed: false, bonus: false },
+              { text: 'Praca / dyżur', points: 14, revealed: false, bonus: false },
+              { text: 'Brak transportu', points: 12, revealed: false, bonus: false }
+            ]},
+            { question: 'Gdzie Polacy najchętniej spędzają Sylwestra?', multiplier: 3, answers: [
+              { text: 'Domówka u znajomych', points: 36, revealed: false, bonus: false },
+              { text: 'W domu przed TV', points: 24, revealed: false, bonus: false },
+              { text: 'Sala / bal / klub', points: 16, revealed: false, bonus: false },
+              { text: 'W górach', points: 14, revealed: false, bonus: false },
+              { text: 'Rynek / koncert plenerowy', points: 10, revealed: false, bonus: false }
+            ]},
+            { question: 'Co zostaje w lodówce na dzień po Sylwestrze?', multiplier: 3, answers: [
+              { text: 'Sałatka jarzynowa', points: 32, revealed: false, bonus: false },
+              { text: 'Otwarte napoje / szampan', points: 24, revealed: false, bonus: false },
+              { text: 'Wędliny i sery', points: 18, revealed: false, bonus: false },
+              { text: 'Ciasto / przekąski', points: 14, revealed: false, bonus: false },
+              { text: 'Światło i cytryna', points: 12, revealed: false, bonus: false }
+            ]}
+          ],
+          finalQuestions: [
+            { question: 'Ulubiony napój lub drink sylwestrowy?', answers: [
+              { text: 'Szampan', points: 42 }, { text: 'Prosecco', points: 24 }, { text: 'Whisky z colą', points: 14 }, { text: 'Wódka / drinki', points: 11 }, { text: 'Pikolo', points: 6 }, { text: 'Aperol', points: 3 }
+            ]},
+            { question: 'Coś, co strzela lub wybucha o północy?', answers: [
+              { text: 'Fajerwerki', points: 40 }, { text: 'Szampan', points: 34 }, { text: 'Konfetti', points: 12 }, { text: 'Zimne ognie', points: 9 }, { text: 'Balony', points: 5 }
+            ]},
+            { question: 'Coś, co się kończy 31 grudnia?', answers: [
+              { text: 'Rok / stary rok', points: 52 }, { text: 'Kalendarz', points: 22 }, { text: 'Urlop / wolne', points: 11 }, { text: 'Cierpliwość', points: 9 }, { text: 'Pieniądze', points: 6 }
+            ]},
+            { question: 'Coś błyszczącego na strój sylwestrowy?', answers: [
+              { text: 'Cekiny', points: 38 }, { text: 'Brokat', points: 28 }, { text: 'Złoto / biżuteria', points: 18 }, { text: 'Srebro', points: 11 }, { text: 'Muszka / krawat', points: 5 }
+            ]},
+            { question: 'Pierwsze słowo 1 stycznia rano?', answers: [
+              { text: 'Wody / pić', points: 36 }, { text: 'Głowa / kac', points: 26 }, { text: 'Spać / łóżko', points: 20 }, { text: 'Kawa', points: 12 }, { text: 'Szczęśliwego Nowego Roku', points: 6 }
+            ]}
+          ],
+          finalState: {
+            player1Name: 'Gracz 1',
+            player2Name: 'Gracz 2',
+            activePlayer: 1,
+            timeLeft: 20,
+            timerRunning: false,
+            hideP1: false,
+            p1: Array.from({ length: 5 }, () => ({ text: '', points: 0, showText: false, showPoints: false })),
+            p2: Array.from({ length: 5 }, () => ({ text: '', points: 0, showText: false, showPoints: false })),
+            celebrated200: false
+          }
+        };
+      }
+
+      /* =====================================================================
+         2. STAN, HISTORIA, PEERJS (WebRTC) I BROADCASTCHANNEL
+      ===================================================================== */
+      let state = loadState();
+      let undoStack = [];
+      let roomCode = getOrCreateRoomCode();
+      let peer = null;
+      let pilotConns = []; // połączenia od telefonów na TV
+      let hostConn = null;   // połączenie z telefonu do TV
+      let peerStatus = 'offline'; // waiting | connected | disconnected | offline
+      let pilotTab = 'game'; // game | final | settings
+      let wakeLockObj = null;
+      let bc = null;
+      let ytPlayer = null, ytReady = false, jinglePlaying = false, jingleTimer = null, localJingleUrl = null;
+      let timerInterval = null, strikeTimer = null, repeatTimer = null;
+
+      function generateCode() {
+        let s = '';
+        for (let i = 0; i < 4; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+        return s;
+      }
+
+      function getOrCreateRoomCode() {
+        try {
+          const saved = sessionStorage.getItem(ROOM_KEY);
+          if (saved && saved.length === 4) return saved;
+        } catch (e) {}
+        const code = generateCode();
+        try { sessionStorage.setItem(ROOM_KEY, code); } catch (e) {}
+        return code;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return Object.assign(getDefaultState(), JSON.parse(raw));
+        } catch (e) {}
+        return getDefaultState();
+      }
+
+      function saveHistory() {
+        try {
+          undoStack.push(JSON.stringify(state));
+          if (undoStack.length > 25) undoStack.shift();
+        } catch (e) {}
+      }
+
+      try {
+        bc = new BroadcastChannel(BC_NAME);
+        bc.onmessage = (ev) => {
+          if (!ev.data) return;
+          if (appMode === 'tv' && ev.data.type === 'CMD') {
+            executeCommand(ev.data.action, ev.data.payload);
+          } else if (appMode === 'local-host' && ev.data.type === 'STATE') {
+            state = ev.data.state;
+            renderPilotUI();
+          }
+        };
+      } catch (e) {}
+
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY && ev.newValue && appMode === 'local-host') {
+          try { state = JSON.parse(ev.newValue); renderPilotUI(); } catch (e) {}
+        }
+      });
+
+      function broadcastState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (bc) try { bc.postMessage({ type: 'STATE', state }); } catch (e) {}
+        pilotConns = pilotConns.filter((c) => c && c.open);
+        pilotConns.forEach((c) => { try { c.send({ type: 'STATE', state }); } catch (e) {} });
+        if (appMode === 'tv') renderTV();
+      }
+
+      function sendCmd(action, payload = {}) {
+        try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+        if (appMode === 'tv') {
+          executeCommand(action, payload);
+        } else if (appMode === 'local-host') {
+          if (bc) try { bc.postMessage({ type: 'CMD', action, payload }); } catch (e) {}
+        } else if (appMode === 'pilot') {
+          if (hostConn && hostConn.open) {
+            hostConn.send({ type: 'CMD', action, payload });
+          } else {
+            showToast('Brak połączenia z TV!');
+          }
+        }
+      }
+
+      const PEER_CONFIG = {
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ]
+        }
+      };
+
+      function initTvPeer() {
+        if (typeof Peer === 'undefined') {
+          peerStatus = 'offline';
+          updatePeerStatusUI();
+          return;
+        }
+        if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+        const id = `familiada-sylwester-tv-${roomCode}`;
+        peerStatus = 'waiting';
+        updatePeerStatusUI();
+        try {
+          peer = new Peer(id, PEER_CONFIG);
+          peer.on('open', () => {
+            peerStatus = pilotConns.length > 0 ? 'connected' : 'waiting';
+            updatePeerStatusUI();
+          });
+          peer.on('connection', (conn) => {
+            pilotConns.push(conn);
+            conn.on('open', () => {
+              peerStatus = 'connected';
+              updatePeerStatusUI();
+              conn.send({ type: 'STATE', state });
+            });
+            conn.on('data', (data) => {
+              if (!data) return;
+              if (data.type === 'CMD') executeCommand(data.action, data.payload);
+              else if (data.type === 'PING') try { conn.send({ type: 'PONG' }); } catch (e) {}
+            });
+            conn.on('close', () => {
+              pilotConns = pilotConns.filter((c) => c !== conn);
+              peerStatus = pilotConns.length > 0 ? 'connected' : 'waiting';
+              updatePeerStatusUI();
+            });
+          });
+          peer.on('error', (err) => {
+            if (err && err.type === 'unavailable-id') {
+              roomCode = generateCode();
+              try { sessionStorage.setItem(ROOM_KEY, roomCode); } catch (e) {}
+              setTimeout(initTvPeer, 500);
+            } else {
+              peerStatus = 'disconnected';
+              updatePeerStatusUI();
+            }
+          });
+        } catch (e) {
+          peerStatus = 'offline';
+          updatePeerStatusUI();
+        }
+      }
+
+      function connectPilotToTv(code) {
+        pilotRoomCode = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+        if (pilotRoomCode.length !== 4) {
+          showToast('Wpisz 4-znakowy kod pokoju');
+          return;
+        }
+        if (typeof Peer === 'undefined') {
+          peerStatus = 'offline';
+          renderPilotUI('Brak biblioteki PeerJS (brak internetu).');
+          return;
+        }
+        if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+        peerStatus = 'waiting';
+        renderPilotUI();
+        try {
+          peer = new Peer(undefined, PEER_CONFIG);
+          peer.on('open', () => {
+            hostConn = peer.connect(`familiada-sylwester-tv-${pilotRoomCode}`, { reliable: true });
+            hostConn.on('open', () => {
+              peerStatus = 'connected';
+              requestWakeLock();
+              renderPilotUI();
+              showToast('Połączono z TV!');
+            });
+            hostConn.on('data', (data) => {
+              if (data && data.type === 'STATE') {
+                state = data.state;
+                renderPilotUI();
+              }
+            });
+            hostConn.on('close', () => {
+              peerStatus = 'disconnected';
+              renderPilotUI('Połączenie z TV zostało przerwane.');
+            });
+            hostConn.on('error', () => {
+              peerStatus = 'disconnected';
+              renderPilotUI('Nie udało się połączyć. Sprawdź kod, czy TV ma otwartą stronę i czy oba urządzenia mają internet.');
+            });
+          });
+          peer.on('error', () => {
+            peerStatus = 'disconnected';
+            renderPilotUI('Błąd połączenia WebRTC. Na restrykcyjnym Wi-Fi spróbuj hotspota z telefonu.');
+          });
+        } catch (e) {
+          peerStatus = 'offline';
+          renderPilotUI('Błąd inicjalizacji PeerJS.');
+        }
+      }
+
+      // Heartbeat ping co 4 sekundy z pilota
+      setInterval(() => {
+        if (appMode === 'pilot' && hostConn && hostConn.open) {
+          try { hostConn.send({ type: 'PING' }); } catch (e) {}
+        }
+      }, 4000);
+
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLockObj) {
+            wakeLockObj = await navigator.wakeLock.request('screen');
+          }
+        } catch (e) {}
+      }
+
+      function updatePeerStatusUI() {
+        const dot = document.getElementById('corner-dot');
+        const codeEl = document.getElementById('corner-code');
+        const modalCode = document.getElementById('modal-room-code');
+        const modalStatus = document.getElementById('modal-peer-status');
+        if (codeEl) codeEl.textContent = roomCode;
+        if (modalCode) modalCode.textContent = roomCode;
+        if (dot) {
+          dot.className = 'status-dot ' + (peerStatus === 'connected' ? 'ok' : (peerStatus === 'disconnected' || peerStatus === 'offline' ? 'err' : ''));
+        }
+        if (modalStatus) {
+          if (peerStatus === 'connected') { modalStatus.textContent = `Połączono z pilotem (${pilotConns.length})`; modalStatus.style.color = '#4ade80'; }
+          else if (peerStatus === 'waiting') { modalStatus.textContent = 'Oczekiwanie na telefon...'; modalStatus.style.color = '#fbbf24'; }
+          else if (peerStatus === 'offline') { modalStatus.textContent = 'Offline — tryb lokalny'; modalStatus.style.color = '#ff8080'; }
+          else { modalStatus.textContent = 'Rozłączono — kliknij Nowy kod lub odśwież'; modalStatus.style.color = '#ff8080'; }
+        }
+      }
+
+      function getPilotUrl() {
+        const base = window.location.href.split('#')[0].split('?')[0];
+        return `${base}?pilot=${roomCode}`;
+      }
+
+      function renderQRCode() {
+        const container = document.getElementById('qr-container');
+        if (!container) return;
+        container.innerHTML = '';
+        if (typeof QRCode === 'undefined') {
+          container.innerHTML = '<div style="color:#111;font-size:0.85rem;padding:12px;">Brak internetu — wpisz ręcznie kod pokoju w telefonie.</div>';
+          return;
+        }
+        new QRCode(container, { text: getPilotUrl(), width: 196, height: 196, correctLevel: QRCode.CorrectLevel.M });
+      }
+
+      /* =====================================================================
+         3. CENTRALNA LOGIKA GRY (WYKONYWANA NA TV)
+      ===================================================================== */
+      function getRound() { return state.mainRounds[state.currentRound] || state.mainRounds[0]; }
+      function calcRawSum() { return getRound().answers.reduce((a, x) => a + (x.revealed && !x.bonus ? Number(x.points) || 0 : 0), 0); }
+      function calcBank() { return calcRawSum() * (Number(getRound().multiplier) || 1); }
+      function other(t) { return t === 'A' ? 'B' : 'A'; }
+      function tName(t) { return t === 'A' ? state.teamA.name : state.teamB.name; }
+      function getQualified() {
+        const a = state.teamA.score > 300, b = state.teamB.score > 300;
+        if (!a && !b) return null;
+        if (a && b) return state.teamA.score >= state.teamB.score ? 'A' : 'B';
+        return a ? 'A' : 'B';
+      }
+
+      function checkQualCelebration() {
+        if (state.teamA.score > 300 && !state.qualifiedAnnounced.A) { state.qualifiedAnnounced.A = true; launchConfetti(); sfxFanfare(); }
+        if (state.teamB.score > 300 && !state.qualifiedAnnounced.B) { state.qualifiedAnnounced.B = true; launchConfetti(); sfxFanfare(); }
+      }
+
+      function executeCommand(action, p = {}) {
+        const r = getRound();
+        switch (action) {
+          case 'TOGGLE_ANS': {
+            const ans = r.answers[p.idx];
+            if (!ans) return;
+            saveHistory();
+            if (state.phase === 'steal' && !ans.revealed) {
+              ans.revealed = true; ans.bonus = false;
+              const stealer = other(state.originalTeam === 'none' ? 'A' : state.originalTeam);
+              awardBankInternal(stealer);
+              return;
+            }
+            ans.revealed = !ans.revealed;
+            if (ans.revealed) {
+              ans.bonus = state.phase === 'ended';
+              state.phase === 'ended' ? sfxSoft() : sfxDing();
+            } else ans.bonus = false;
+            broadcastState();
+            break;
+          }
+          case 'REVEAL_REST': {
+            saveHistory();
+            state.phase = 'ended';
+            r.answers.forEach((a) => { if (!a.revealed) { a.revealed = true; a.bonus = true; } });
+            sfxSoft();
+            broadcastState();
+            break;
+          }
+          case 'SELECT_TEAM': {
+            saveHistory();
+            state.activeTeam = p.team;
+            state.originalTeam = p.team;
+            state.phase = 'play';
+            state.teamA.strikes = 0; state.teamB.strikes = 0;
+            broadcastState();
+            break;
+          }
+          case 'STRIKE': {
+            if (p.faceoff || state.phase === 'faceoff') { showStrike(1); sfxStrike(); return; }
+            if (state.phase === 'steal') {
+              showStrike(1); sfxStrike();
+              if (state.originalTeam === 'A' || state.originalTeam === 'B') awardBankInternal(state.originalTeam);
+              return;
+            }
+            if (state.phase === 'play' && (state.activeTeam === 'A' || state.activeTeam === 'B')) {
+              saveHistory();
+              const tObj = state.activeTeam === 'A' ? state.teamA : state.teamB;
+              tObj.strikes = Math.min(3, tObj.strikes + 1);
+              const c = tObj.strikes;
+              if (c === 3) { state.phase = 'steal'; sfxSteal(); }
+              showStrike(c); sfxStrike();
+              broadcastState();
+              return;
+            }
+            showStrike(1); sfxStrike();
+            break;
+          }
+          case 'SET_STEAL': { saveHistory(); state.phase = 'steal'; sfxSteal(); broadcastState(); break; }
+          case 'AWARD': { awardBankInternal(p.team); break; }
+          case 'SET_ROUND': {
+            saveHistory();
+            const len = state.mainRounds.length;
+            state.currentRound = ((p.idx % len) + len) % len;
+            state.teamA.strikes = 0; state.teamB.strikes = 0;
+            state.phase = 'faceoff'; state.activeTeam = 'none'; state.originalTeam = 'none';
+            broadcastState();
+            break;
+          }
+          case 'SET_MULT': { saveHistory(); r.multiplier = Number(p.mult) || 1; broadcastState(); break; }
+          case 'RESET_ROUND': {
+            saveHistory();
+            r.answers.forEach((a) => { a.revealed = false; a.bonus = false; });
+            state.teamA.strikes = 0; state.teamB.strikes = 0;
+            state.phase = 'faceoff'; state.activeTeam = 'none'; state.originalTeam = 'none';
+            broadcastState();
+            break;
+          }
+          case 'SET_MODE': { saveHistory(); state.mode = p.mode; broadcastState(); break; }
+          case 'UNDO': {
+            if (undoStack.length === 0) { showToast('Brak ruchów do cofnięcia'); return; }
+            state = JSON.parse(undoStack.pop());
+            broadcastState();
+            break;
+          }
+          case 'SET_TEAM_NAME': {
+            if (p.team === 'A') state.teamA.name = (p.name || 'Drużyna 1').trim();
+            if (p.team === 'B') state.teamB.name = (p.name || 'Drużyna 2').trim();
+            broadcastState();
+            break;
+          }
+          case 'ADJ_SCORE': {
+            saveHistory();
+            if (p.team === 'A') state.teamA.score = Number(p.val !== undefined ? p.val : state.teamA.score + (p.delta || 0));
+            if (p.team === 'B') state.teamB.score = Number(p.val !== undefined ? p.val : state.teamB.score + (p.delta || 0));
+            checkQualCelebration();
+            broadcastState();
+            break;
+          }
+          case 'JINGLE': { toggleJingle(); break; }
+          case 'JINGLE_STOP': { stopJingle(); break; }
+          case 'SET_JINGLE_MODE': { state.jingleMode = p.mode; broadcastState(); break; }
+          case 'SFX': {
+            if (p.name === 'ding') sfxDing();
+            else if (p.name === 'strike') sfxStrike();
+            else if (p.name === 'fanfare') sfxFanfare();
+            else if (p.name === 'confetti') launchConfetti();
+            else if (p.name === 'repeat') { showRepeat(); sfxRepeat(); }
+            break;
+          }
+          case 'TOGGLE_MUTE': { state.soundMuted = !state.soundMuted; broadcastState(); break; }
+          case 'RESET_GAME': {
+            saveHistory();
+            state.teamA.score = 0; state.teamA.strikes = 0;
+            state.teamB.score = 0; state.teamB.strikes = 0;
+            state.currentRound = 0; state.phase = 'faceoff'; state.activeTeam = 'none'; state.originalTeam = 'none';
+            state.qualifiedAnnounced = { A: false, B: false };
+            state.mainRounds.forEach((rd, i) => { rd.multiplier = defaultMult(i); rd.answers.forEach((a) => { a.revealed = false; a.bonus = false; }); });
+            broadcastState();
+            break;
+          }
+          // Finał
+          case 'FINAL_PLAYER': { stopTimer(); state.finalState.activePlayer = p.num; state.finalState.timeLeft = p.num === 1 ? 20 : 25; broadcastState(); break; }
+          case 'FINAL_TIMER': {
+            if (p.op === 'toggle') toggleTimer();
+            else if (p.op === 'set') { stopTimer(); state.finalState.timeLeft = Number(p.val) || 20; broadcastState(); }
+            break;
+          }
+          case 'FINAL_HIDE_P1': { state.finalState.hideP1 = !state.finalState.hideP1; broadcastState(); break; }
+          case 'FINAL_SET': {
+            const row = state.finalState[p.pk][p.idx];
+            if (p.text !== undefined) row.text = p.text;
+            if (p.points !== undefined) row.points = Number(p.points) || 0;
+            if (p.showText !== undefined) { row.showText = p.showText; if (p.showText) sfxSoft(); }
+            if (p.showPoints !== undefined) { row.showPoints = p.showPoints; if (p.showPoints) Number(row.points) === 0 ? sfxZero() : sfxDing(); }
+            broadcastState();
+            break;
+          }
+        }
+      }
+
+      function awardBankInternal(team) {
+        const bank = calcBank();
+        saveHistory();
+        if (team === 'A') state.teamA.score += bank;
+        if (team === 'B') state.teamB.score += bank;
+        state.phase = 'ended';
+        checkQualCelebration();
+        sfxFanfare(); launchConfetti();
+        broadcastState();
+      }
+
+      function toggleTimer() {
+        if (state.finalState.timerRunning) stopTimer();
+        else {
+          if (state.finalState.timeLeft <= 0) state.finalState.timeLeft = state.finalState.activePlayer === 1 ? 20 : 25;
+          state.finalState.timerRunning = true;
+          broadcastState();
+          timerInterval = setInterval(() => {
+            if (!state.finalState.timerRunning) return;
+            state.finalState.timeLeft = Math.max(0, state.finalState.timeLeft - 1);
+            if (state.finalState.timeLeft > 0 && state.finalState.timeLeft <= 5) sfxTick();
+            if (state.finalState.timeLeft === 0) { stopTimer(); sfxHorn(); }
+            else broadcastState();
+          }, 1000);
+        }
+      }
+      function stopTimer() { state.finalState.timerRunning = false; if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } broadcastState(); }
+
+      /* =====================================================================
+         4. DŻINGIEL YOUTUBE (-XNa0ADaTu4) + LOKALNY PLIK + FALLBACK SYNTH
+      ===================================================================== */
+      window.onYouTubeIframeAPIReady = function () {
+        if (appMode !== 'tv') return;
+        try {
+          ytPlayer = new YT.Player('yt-jingle-player', {
+            videoId: YT_VIDEO_ID,
+            host: 'https://www.youtube-nocookie.com',
+            playerVars: { autoplay: 0, controls: 0, rel: 0, modestbranding: 1, playsinline: 1 },
+            events: {
+              onReady: () => { ytReady = true; },
+              onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) stopJingle(); },
+              onError: () => { stopJingle(); sfxSynthJingle(); }
+            }
+          });
+        } catch (e) {}
+      };
+
+      function toggleJingle() { if (jinglePlaying) stopJingle(); else playJingle(); }
+
+      function playJingle() {
+        clearTimeout(jingleTimer);
+        if (state.jingleSource === 'synth') { sfxSynthJingle(); return; }
+        const ov = document.getElementById('jingle-overlay');
+        ov.classList.remove('mode-video', 'mode-bg');
+        ov.classList.add(state.jingleMode === 'bg' ? 'mode-bg' : 'mode-video', 'show');
+        jinglePlaying = true;
+        const ytDiv = document.getElementById('yt-jingle-player');
+        const lv = document.getElementById('local-jingle-video');
+        if (state.jingleSource === 'local' && localJingleUrl) {
+          ytDiv.style.display = 'none'; lv.style.display = 'block';
+          lv.src = localJingleUrl; lv.currentTime = 0; lv.onended = stopJingle;
+          lv.play().catch(() => {});
+          return;
+        }
+        lv.style.display = 'none'; ytDiv.style.display = 'block';
+        if (ytReady && ytPlayer && ytPlayer.playVideo) {
+          try { ytPlayer.seekTo(0, true); ytPlayer.unMute(); ytPlayer.playVideo(); jingleTimer = setTimeout(stopJingle, 10500); }
+          catch (e) { stopJingle(); sfxSynthJingle(); }
+        } else { stopJingle(); sfxSynthJingle(); }
+      }
+
+      function stopJingle() {
+        clearTimeout(jingleTimer); jinglePlaying = false;
+        document.getElementById('jingle-overlay').classList.remove('show');
+        try { if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch (e) {}
+        try { const lv = document.getElementById('local-jingle-video'); lv.pause(); lv.currentTime = 0; } catch (e) {}
+      }
+
+      /* =====================================================================
+         5. SYNTEZATOR DŹWIĘKÓW (WEB AUDIO API) & KONFETTI
+      ===================================================================== */
+      let audioCtx = null;
+      function getCtx() {
+        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      function okAudio() { return !state.soundMuted && appMode === 'tv'; }
+      function tone(f, t, d, type = 'triangle', vol = 0.28) {
+        if (!okAudio()) return;
+        const c = getCtx(); if (!c) return;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.04);
+      }
+      function sfxDing() { const c = getCtx(); if (!c) return; tone(880, c.currentTime, 0.7, 'triangle', 0.35); tone(1760, c.currentTime, 0.6, 'sine', 0.16); }
+      function sfxSoft() { const c = getCtx(); if (!c) return; tone(620, c.currentTime, 0.3, 'sine', 0.16); }
+      function sfxStrike() { const c = getCtx(); if (!c) return; tone(115, c.currentTime, 0.6, 'sawtooth', 0.32); tone(150, c.currentTime, 0.6, 'sawtooth', 0.24); }
+      function sfxZero() { const c = getCtx(); if (!c) return; tone(140, c.currentTime, 0.35, 'sawtooth', 0.25); }
+      function sfxRepeat() { const c = getCtx(); if (!c) return; tone(420, c.currentTime, 0.12, 'square', 0.24); tone(420, c.currentTime + 0.16, 0.12, 'square', 0.24); }
+      function sfxSteal() { const c = getCtx(); if (!c) return; tone(330, c.currentTime, 0.28, 'triangle', 0.24); tone(440, c.currentTime + 0.12, 0.32, 'triangle', 0.24); }
+      function sfxTick() { const c = getCtx(); if (!c) return; tone(1000, c.currentTime, 0.05, 'square', 0.12); }
+      function sfxHorn() { const c = getCtx(); if (!c) return; tone(185, c.currentTime, 0.9, 'sawtooth', 0.3); tone(220, c.currentTime, 0.9, 'sawtooth', 0.22); }
+      function sfxFanfare() {
+        const c = getCtx(); if (!c) return; const n = c.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, n + i * 0.11, i === 3 ? 0.85 : 0.26, 'sawtooth', 0.2));
+      }
+      function sfxSynthJingle() {
+        const c = getCtx(); if (!c) return; const n = c.currentTime;
+        [{f:523.25,t:0,d:.16},{f:659.25,t:.16,d:.16},{f:783.99,t:.32,d:.16},{f:659.25,t:.48,d:.14},{f:880,t:.64,d:.22},{f:783.99,t:.9,d:.2},{f:1046.5,t:1.14,d:.55}].forEach((x) => tone(x.f, n + x.t, x.d, 'triangle', 0.32));
+      }
+
+      const confCanvas = document.getElementById('confetti-canvas');
+      const confCtx = confCanvas.getContext('2d');
+      let confParts = [], confRAF = null;
+      function resizeConf() { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; }
+      window.addEventListener('resize', resizeConf); resizeConf();
+      function launchConfetti() {
+        const cols = ['#ffd43b', '#ffc107', '#fff2a6', '#ff8800', '#ffffff'];
+        for (let i = 0; i < 140; i++) confParts.push({ x: Math.random() * confCanvas.width, y: -20 - Math.random() * 120, vx: (Math.random() - 0.5) * 6, vy: 3 + Math.random() * 5, s: 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.24, c: cols[Math.floor(Math.random() * cols.length)], l: 150 + Math.random() * 70 });
+        if (!confRAF) animConf();
+      }
+      function animConf() {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        confParts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.r += p.vr; p.l -= 1; confCtx.save(); confCtx.translate(p.x, p.y); confCtx.rotate(p.r); confCtx.fillStyle = p.c; confCtx.globalAlpha = Math.max(0, Math.min(1, p.l / 40)); confCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.55); confCtx.restore(); });
+        confParts = confParts.filter((p) => p.l > 0 && p.y < confCanvas.height + 40);
+        if (confParts.length > 0) confRAF = requestAnimationFrame(animConf); else { confRAF = null; confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height); }
+      }
+
+      function showStrike(cnt) {
+        const el = document.getElementById('strike-overlay');
+        el.innerHTML = Array.from({ length: Math.max(1, Math.min(3, cnt)) }, () => `<div class="big-x-box">X</div>`).join('');
+        el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+        clearTimeout(strikeTimer); strikeTimer = setTimeout(() => el.classList.remove('show'), 1800);
+      }
+      function showRepeat() {
+        const el = document.getElementById('repeat-banner');
+        el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+        clearTimeout(repeatTimer); repeatTimer = setTimeout(() => el.classList.remove('show'), 1500);
+      }
+
+      /* =====================================================================
+         6. RENDEROWANIE EKRANU TV
+      ===================================================================== */
+      function renderTV() {
+        const r = getRound();
+        const isF = state.mode === 'final';
+        const mult = Number(r.multiplier) || 1;
+        const raw = calcRawSum();
+        const bank = raw * mult;
+        const qual = getQualified();
+
+        document.getElementById('tv-show-title').textContent = state.showTitle;
+        document.getElementById('tv-round-badge').textContent = isF ? 'FINAŁ' : `R${state.currentRound + 1} • ×${mult}`;
+        const pb = document.getElementById('tv-phase-badge');
+        pb.classList.toggle('badge-steal', !isF && state.phase === 'steal');
+        pb.textContent = isF ? 'CEL: 200 PKT' : (state.phase === 'faceoff' ? 'POJEDYNEK' : (state.phase === 'play' ? `GRA: ${tName(state.activeTeam)}` : (state.phase === 'steal' ? `PRZEJĘCIE: ${tName(other(state.originalTeam))}` : 'KONIEC RUNDY')));
+
+        const p1Sum = state.finalState.p1.reduce((a, x) => a + (x.showPoints ? Number(x.points) || 0 : 0), 0);
+        const p2Sum = state.finalState.p2.reduce((a, x) => a + (x.showPoints ? Number(x.points) || 0 : 0), 0);
+        const fTotal = p1Sum + p2Sum;
+
+        document.getElementById('tv-bank-label').textContent = isF ? 'SUMA' : 'PULA';
+        document.getElementById('tv-bank-value').textContent = isF ? fTotal : bank;
+        document.getElementById('tv-bank-sub').textContent = isF ? 'cel: 200 pkt' : `suma: ${raw} × ${mult}`;
+
+        const qb = document.getElementById('tv-question-banner');
+        qb.textContent = r.question;
+        qb.classList.toggle('hidden-q', isF || !state.showQuestionOnTV);
+
+        const rib = document.getElementById('tv-status-ribbon');
+        rib.className = 'status-ribbon';
+        if (!isF && state.phase === 'steal') { rib.textContent = `PRZEJĘCIE: ${tName(other(state.originalTeam))}`; rib.classList.add('steal'); }
+        else if (!isF && qual) { rib.textContent = `🏆 AWANS DO FINAŁU: ${tName(qual)}!`; rib.classList.add('qualified'); }
+        else if (!isF && (state.teamA.score === 300 || state.teamB.score === 300)) { rib.textContent = 'Dokładnie 300 pkt — brakuje 1 pkt do Finału!'; rib.classList.add('qualified'); }
+
+        document.getElementById('tv-main-stage').style.display = isF ? 'none' : 'grid';
+        document.getElementById('tv-final-stage').style.display = isF ? 'flex' : 'none';
+        document.getElementById('bar-mute').textContent = state.soundMuted ? '🔇 Dźwięk OFF' : '🔊 Dźwięk ON';
+
+        if (!isF) {
+          document.getElementById('tv-name-a').textContent = state.teamA.name;
+          document.getElementById('tv-score-a').textContent = state.teamA.score;
+          document.getElementById('tv-name-b').textContent = state.teamB.name;
+          document.getElementById('tv-score-b').textContent = state.teamB.score;
+          document.getElementById('tv-goal-a').textContent = state.teamA.score > 300 ? 'AWANS!' : (state.teamA.score === 300 ? 'Brakuje 1 pkt!' : `Do finału: ${301 - state.teamA.score}`);
+          document.getElementById('tv-goal-b').textContent = state.teamB.score > 300 ? 'AWANS!' : (state.teamB.score === 300 ? 'Brakuje 1 pkt!' : `Do finału: ${301 - state.teamB.score}`);
+
+          const pa = document.getElementById('panel-team-a'), pb2 = document.getElementById('panel-team-b');
+          pa.className = 'team-panel'; pb2.className = 'team-panel';
+          if (state.phase === 'play' && state.activeTeam === 'A') pa.classList.add('active');
+          if (state.phase === 'play' && state.activeTeam === 'B') pb2.classList.add('active');
+          if (state.phase === 'steal') (other(state.originalTeam) === 'A' ? pa : pb2).classList.add('stealing');
+
+          for (let i = 0; i < 3; i++) {
+            document.getElementById('strikes-a').children[i].classList.toggle('on', i < state.teamA.strikes);
+            document.getElementById('strikes-b').children[i].classList.toggle('on', i < state.teamB.strikes);
+          }
+
+          const board = document.getElementById('tv-answers-board');
+          board.innerHTML = '';
+          r.answers.forEach((a, idx) => {
+            const row = document.createElement('div');
+            row.className = 'answer-row' + (a.revealed ? (a.bonus ? ' revealed revealed-bonus' : ' revealed') : '');
+            row.onclick = () => executeCommand('TOGGLE_ANS', { idx });
+            row.innerHTML = `<div class="ans-num">${idx + 1}</div>` +
+              (a.revealed ? `<div class="ans-text led-text">${esc(a.text.toUpperCase())}</div>` : `<div class="ans-dots">....................................</div>`) +
+              `<div class="ans-pts ${a.revealed ? 'led-text' : 'hidden-pts'}">${a.revealed ? a.points : '--'}</div>`;
+            board.appendChild(row);
+          });
+        } else {
+          document.getElementById('tv-final-timer-label').textContent = `GRACZ ${state.finalState.activePlayer} • CZAS`;
+          const te = document.getElementById('tv-final-timer');
+          te.textContent = state.finalState.timeLeft;
+          te.classList.toggle('urgent', state.finalState.timeLeft <= 5 && state.finalState.timeLeft > 0);
+          document.getElementById('tv-final-privacy-badge').textContent = state.finalState.hideP1 ? 'GRACZ 1 UKRYTY' : 'ODPOWIEDZI WIDOCZNE';
+          document.getElementById('tv-final-sum-p1').textContent = state.finalState.hideP1 ? '?? PKT' : `${p1Sum} PKT`;
+          document.getElementById('tv-final-sum-p2').textContent = `${p2Sum} PKT`;
+          document.getElementById('tv-final-total').textContent = `${fTotal} / 200`;
+          document.getElementById('tv-final-progress').style.width = `${Math.min(100, (fTotal / 200) * 100)}%`;
+
+          const wb = document.getElementById('tv-final-win-banner');
+          if (fTotal >= 200) {
+            wb.style.display = 'block';
+            wb.textContent = `🎉 WYGRANA W FINALE! ${state.prizeName}`;
+            if (!state.finalState.celebrated200) { state.finalState.celebrated200 = true; launchConfetti(); sfxFanfare(); }
+          } else wb.style.display = 'none';
+
+          const drawF = (id, list, hide) => {
+            const w = document.getElementById(id); w.innerHTML = '';
+            list.forEach((it) => {
+              const sT = !hide && it.showText && it.text, sP = !hide && it.showPoints;
+              const d = document.createElement('div'); d.className = 'final-row' + (sT || sP ? ' revealed' : '');
+              d.innerHTML = `<div class="${sT ? 'final-ans-text led-text' : 'ans-dots'}">${sT ? esc(it.text.toUpperCase()) : '..................'}</div><div class="final-pts-val ${sP ? 'led-text' : 'hidden-pts'}">${sP ? it.points : '--'}</div>`;
+              w.appendChild(d);
+            });
+          };
+          drawF('tv-final-col-p1', state.finalState.p1, state.finalState.hideP1);
+          drawF('tv-final-col-p2', state.finalState.p2, false);
+        }
+        updatePeerStatusUI();
+      }
+
+      /* =====================================================================
+         7. RENDEROWANIE PILOTA NA TELEFONIE (?pilot=KOD)
+      ===================================================================== */
+      function renderPilotUI(errMsg = '') {
+        const root = document.getElementById('pilot-app');
+        if (appMode === 'pilot' && peerStatus !== 'connected' && (!hostConn || !hostConn.open)) {
+          root.innerHTML = `
+            <div class="pilot-body" style="padding-top:40px;text-align:center;">
+              <h1 class="led-text" style="margin:0;">📱 TRYB PILOT</h1>
+              <div style="color:#9aa3b8;font-size:0.95rem;">Wpisz 4-znakowy kod pokoju wyświetlony na ekranie TV</div>
+              <input id="p-code-input" class="input-field" maxlength="4" value="${esc(pilotRoomCode)}" placeholder="A7K4"
+                style="font-family:var(--font-mono);font-size:2.4rem;text-align:center;letter-spacing:0.25em;text-transform:uppercase;padding:14px;" />
+              <button class="pilot-big-btn primary" id="p-connect-btn">🔗 Połącz z TV</button>
+              <button class="pilot-big-btn" id="p-back-tv">📺 Przejdź do widoku TV</button>
+              ${errMsg ? `<div class="pilot-card" style="border-color:#ff4444;color:#ff9c9c;font-size:0.88rem;">${esc(errMsg)}</div>` : ''}
+            </div>
+          `;
+          root.querySelector('#p-connect-btn').onclick = () => connectPilotToTv(root.querySelector('#p-code-input').value);
+          root.querySelector('#p-back-tv').onclick = () => { window.location.href = window.location.href.split('?')[0]; };
+          return;
+        }
+
+        const r = getRound();
+        const dotCls = peerStatus === 'connected' || appMode === 'local-host' ? 'ok' : (peerStatus === 'waiting' ? '' : 'err');
+        const p1Sum = state.finalState.p1.reduce((a, x) => a + (x.showPoints ? Number(x.points) || 0 : 0), 0);
+        const p2Sum = state.finalState.p2.reduce((a, x) => a + (x.showPoints ? Number(x.points) || 0 : 0), 0);
+
+        let bodyHtml = '';
+        if (pilotTab === 'game') {
+          const strikes = state.activeTeam === 'A' ? state.teamA.strikes : (state.activeTeam === 'B' ? state.teamB.strikes : 0);
+          bodyHtml = `
+            <div class="pilot-card">
+              <div style="font-size:0.8rem;color:#9aa3b8;margin-bottom:4px;">PYTANIE (R${state.currentRound + 1} • ×${r.multiplier})</div>
+              <div style="font-size:1.08rem;font-weight:700;color:#fff;">${esc(r.question)}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${r.answers.map((a, i) => `
+                <button class="pilot-ans-btn ${a.revealed ? 'is-revealed' : ''}" data-cmd-ans="${i}">
+                  <span>${i + 1}. ${esc(a.text)}</span>
+                  <span>${a.points} ${a.revealed ? '✓' : ''}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="grid-2">
+              <button class="pilot-big-btn danger" id="p-strike">✖ SKUCHA (${strikes}/3)</button>
+              <button class="pilot-big-btn" id="p-steal">⚡ Przejęcie</button>
+              <button class="pilot-big-btn ${state.activeTeam === 'A' ? 'active' : ''}" id="p-sel-a">Gra: ${esc(state.teamA.name)}</button>
+              <button class="pilot-big-btn ${state.activeTeam === 'B' ? 'active' : ''}" id="p-sel-b">Gra: ${esc(state.teamB.name)}</button>
+              <button class="pilot-big-btn primary" id="p-aw-a">Pula → ${esc(state.teamA.name)}</button>
+              <button class="pilot-big-btn primary" id="p-aw-b">Pula → ${esc(state.teamB.name)}</button>
+              <button class="pilot-big-btn" id="p-rest">Odsłoń resztę (0)</button>
+              <button class="pilot-big-btn" id="p-next-q">Następne →</button>
+            </div>
+            <div class="grid-3">
+              <button class="pilot-big-btn" id="p-sfx-jingle">🎵 Dżingiel</button>
+              <button class="pilot-big-btn" id="p-sfx-ding">🔔 Dobrze</button>
+              <button class="pilot-big-btn" id="p-sfx-conf">🎉 Konfetti</button>
+            </div>
+          `;
+        } else if (pilotTab === 'final') {
+          const pk = state.finalState.activePlayer === 1 ? 'p1' : 'p2';
+          bodyHtml = `
+            <div class="pilot-card">
+              <div class="grid-2" style="margin-bottom:8px;">
+                <button class="pilot-big-btn ${pk === 'p1' ? 'active' : ''}" id="pf-p1">Gracz 1 (20s)</button>
+                <button class="pilot-big-btn ${pk === 'p2' ? 'active' : ''}" id="pf-p2">Gracz 2 (25s)</button>
+              </div>
+              <div class="grid-3">
+                <button class="pilot-big-btn primary" id="pf-timer">${state.finalState.timerRunning ? '⏸ Pauza' : '▶ Start'} (${state.finalState.timeLeft}s)</button>
+                <button class="pilot-big-btn danger" id="pf-repeat">⚠️ Dubel</button>
+                <button class="pilot-big-btn" id="pf-hide">${state.finalState.hideP1 ? '👁 Pokaż G1' : '🙈 Ukryj G1'}</button>
+              </div>
+            </div>
+            <div class="pilot-card" style="text-align:center;font-family:var(--font-mono);font-size:1.2rem;font-weight:800;color:#ffd43b;">
+              G1: ${p1Sum} • G2: ${p2Sum} • RAZEM: ${p1Sum + p2Sum} / 200
+            </div>
+            ${state.finalState[pk].map((row, i) => `
+              <div class="pilot-card" style="display:flex;flex-direction:column;gap:6px;">
+                <div style="font-size:0.82rem;color:#9aa3b8;">${i + 1}. ${esc(state.finalQuestions[i]?.question || '')}</div>
+                <div style="display:grid;grid-template-columns:1fr 68px;gap:6px;">
+                  <input class="input-field" data-fp="${pk}:${i}:text" value="${esc(row.text)}" placeholder="Odpowiedź..." />
+                  <input class="input-field" type="number" data-fp="${pk}:${i}:points" value="${row.points}" />
+                </div>
+                <div class="grid-2">
+                  <button class="pilot-big-btn ${row.showText ? 'active' : ''}" data-ft="${pk}:${i}:showText">Wyślij tekst</button>
+                  <button class="pilot-big-btn ${row.showPoints ? 'active' : ''}" data-ft="${pk}:${i}:showPoints">Odsłoń pkt</button>
+                </div>
+                <div class="bar-group">
+                  ${(state.finalQuestions[i]?.answers || []).map((h) => `<button class="ctrl-btn" style="font-size:0.75rem;" data-fh="${pk}:${i}:${esc(h.text)}:${h.points}">${esc(h.text)} (${h.points})</button>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          `;
+        } else {
+          bodyHtml = `
+            <div class="pilot-card" style="display:flex;flex-direction:column;gap:8px;">
+              <label>Nazwa Drużyny 1</label>
+              <input class="input-field" id="ps-na" value="${esc(state.teamA.name)}" />
+              <div class="grid-3">
+                <button class="pilot-big-btn" id="ps-am">-10</button>
+                <div style="display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:1.2rem;">${state.teamA.score}</div>
+                <button class="pilot-big-btn" id="ps-ap">+10</button>
+              </div>
+              <label>Nazwa Drużyny 2</label>
+              <input class="input-field" id="ps-nb" value="${esc(state.teamB.name)}" />
+              <div class="grid-3">
+                <button class="pilot-big-btn" id="ps-bm">-10</button>
+                <div style="display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:1.2rem;">${state.teamB.score}</div>
+                <button class="pilot-big-btn" id="ps-bp">+10</button>
+              </div>
+            </div>
+            <div class="pilot-card" style="display:flex;flex-direction:column;gap:8px;">
+              <label>Wybierz pytanie</label>
+              <select class="select-field" id="ps-qsel">
+                ${state.mainRounds.map((rd, idx) => `<option value="${idx}" ${idx === state.currentRound ? 'selected' : ''}>R${idx + 1}: ${esc(rd.question)}</option>`).join('')}
+              </select>
+              <div class="grid-3">
+                <button class="pilot-big-btn ${r.multiplier === 1 ? 'active' : ''}" data-pm="1">×1</button>
+                <button class="pilot-big-btn ${r.multiplier === 2 ? 'active' : ''}" data-pm="2">×2</button>
+                <button class="pilot-big-btn ${r.multiplier === 3 ? 'active' : ''}" data-pm="3">×3</button>
+              </div>
+              <button class="pilot-big-btn" id="ps-mode">${state.mode === 'final' ? '📺 Wróć do rund' : '🏆 Przejdź do Finału'}</button>
+              <button class="pilot-big-btn" id="ps-jmode">Dżingiel: ${state.jingleMode === 'video' ? 'Wideo na TV' : 'W tle'}</button>
+              <button class="pilot-big-btn danger" id="ps-reset">🗑️ Reset całej gry</button>
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="pilot-header">
+            <div class="pilot-top-row">
+              <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.9rem;">
+                <span class="status-dot ${dotCls}"></span>
+                <span>${appMode === 'local-host' ? 'PANEL 2. OKNO' : `PILOT • ${esc(pilotRoomCode)}`}</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="ctrl-btn" id="p-undo">↶ Cofnij</button>
+                <button class="ctrl-btn" id="p-mute">${state.soundMuted ? '🔇' : '🔊'}</button>
+              </div>
+            </div>
+            <div class="pilot-scores-row">
+              <div class="pilot-team-pill ${state.activeTeam === 'A' ? 'active' : ''}"><span>${esc(state.teamA.name)}</span><span class="led-text">${state.teamA.score}</span></div>
+              <div class="pilot-team-pill ${state.activeTeam === 'B' ? 'active' : ''}"><span>${esc(state.teamB.name)}</span><span class="led-text">${state.teamB.score}</span></div>
+            </div>
+          </div>
+          <div class="pilot-body">${bodyHtml}</div>
+          <div class="pilot-tabs">
+            <button class="pilot-tab-btn ${pilotTab === 'game' ? 'active' : ''}" data-ptab="game"><span>🎮</span><span>Gra</span></button>
+            <button class="pilot-tab-btn ${pilotTab === 'final' ? 'active' : ''}" data-ptab="final"><span>🏆</span><span>Finał</span></button>
+            <button class="pilot-tab-btn ${pilotTab === 'settings' ? 'active' : ''}" data-ptab="settings"><span>⚙️</span><span>Ustawienia</span></button>
+          </div>
+        `;
+
+        // Bindings Pilota
+        root.querySelector('#p-undo').onclick = () => sendCmd('UNDO');
+        root.querySelector('#p-mute').onclick = () => sendCmd('TOGGLE_MUTE');
+        root.querySelectorAll('[data-ptab]').forEach((b) => b.onclick = () => {
+          pilotTab = b.dataset.ptab;
+          if (pilotTab === 'final' && state.mode !== 'final') sendCmd('SET_MODE', { mode: 'final' });
+          if (pilotTab === 'game' && state.mode !== 'main') sendCmd('SET_MODE', { mode: 'main' });
+          renderPilotUI();
+        });
+
+        if (pilotTab === 'game') {
+          root.querySelectorAll('[data-cmd-ans]').forEach((b) => b.onclick = () => sendCmd('TOGGLE_ANS', { idx: Number(b.dataset.cmdAns) }));
+          root.querySelector('#p-strike').onclick = () => sendCmd('STRIKE', { faceoff: state.phase === 'faceoff' });
+          root.querySelector('#p-steal').onclick = () => sendCmd('SET_STEAL');
+          root.querySelector('#p-sel-a').onclick = () => sendCmd('SELECT_TEAM', { team: 'A' });
+          root.querySelector('#p-sel-b').onclick = () => sendCmd('SELECT_TEAM', { team: 'B' });
+          root.querySelector('#p-aw-a').onclick = () => sendCmd('AWARD', { team: 'A' });
+          root.querySelector('#p-aw-b').onclick = () => sendCmd('AWARD', { team: 'B' });
+          root.querySelector('#p-rest').onclick = () => sendCmd('REVEAL_REST');
+          root.querySelector('#p-next-q').onclick = () => sendCmd('SET_ROUND', { idx: state.currentRound + 1 });
+          root.querySelector('#p-sfx-jingle').onclick = () => sendCmd('JINGLE');
+          root.querySelector('#p-sfx-ding').onclick = () => sendCmd('SFX', { name: 'ding' });
+          root.querySelector('#p-sfx-conf').onclick = () => sendCmd('SFX', { name: 'confetti' });
+        } else if (pilotTab === 'final') {
+          root.querySelector('#pf-p1').onclick = () => sendCmd('FINAL_PLAYER', { num: 1 });
+          root.querySelector('#pf-p2').onclick = () => sendCmd('FINAL_PLAYER', { num: 2 });
+          root.querySelector('#pf-timer').onclick = () => sendCmd('FINAL_TIMER', { op: 'toggle' });
+          root.querySelector('#pf-repeat').onclick = () => sendCmd('SFX', { name: 'repeat' });
+          root.querySelector('#pf-hide').onclick = () => sendCmd('FINAL_HIDE_P1');
+          root.querySelectorAll('[data-fp]').forEach((inp) => inp.onchange = () => {
+            const [pk, idx, k] = inp.dataset.fp.split(':');
+            sendCmd('FINAL_SET', { pk, idx: Number(idx), [k]: k === 'points' ? Number(inp.value) || 0 : inp.value });
+          });
+          root.querySelectorAll('[data-ft]').forEach((b) => b.onclick = () => {
+            const [pk, idx, k] = b.dataset.ft.split(':');
+            sendCmd('FINAL_SET', { pk, idx: Number(idx), [k]: !state.finalState[pk][Number(idx)][k] });
+          });
+          root.querySelectorAll('[data-fh]').forEach((b) => b.onclick = () => {
+            const ptsArr = b.dataset.fh.split(':');
+            const pk = ptsArr[0], idx = Number(ptsArr[1]), points = Number(ptsArr[ptsArr.length - 1]);
+            const text = ptsArr.slice(2, -1).join(':');
+            sendCmd('FINAL_SET', { pk, idx, text, points });
+          });
+        } else {
+          root.querySelector('#ps-na').onchange = (e) => sendCmd('SET_TEAM_NAME', { team: 'A', name: e.target.value });
+          root.querySelector('#ps-nb').onchange = (e) => sendCmd('SET_TEAM_NAME', { team: 'B', name: e.target.value });
+          root.querySelector('#ps-am').onclick = () => sendCmd('ADJ_SCORE', { team: 'A', delta: -10 });
+          root.querySelector('#ps-ap').onclick = () => sendCmd('ADJ_SCORE', { team: 'A', delta: 10 });
+          root.querySelector('#ps-bm').onclick = () => sendCmd('ADJ_SCORE', { team: 'B', delta: -10 });
+          root.querySelector('#ps-bp').onclick = () => sendCmd('ADJ_SCORE', { team: 'B', delta: 10 });
+          root.querySelector('#ps-qsel').onchange = (e) => sendCmd('SET_ROUND', { idx: Number(e.target.value) });
+          root.querySelectorAll('[data-pm]').forEach((b) => b.onclick = () => sendCmd('SET_MULT', { mult: Number(b.dataset.pm) }));
+          root.querySelector('#ps-mode').onclick = () => sendCmd('SET_MODE', { mode: state.mode === 'final' ? 'main' : 'final' });
+          root.querySelector('#ps-jmode').onclick = () => sendCmd('SET_JINGLE_MODE', { mode: state.jingleMode === 'video' ? 'bg' : 'video' });
+          root.querySelector('#ps-reset').onclick = () => sendCmd('RESET_GAME');
+        }
+      }
+
+      /* =====================================================================
+         8. EDYTOR PYTAŃ, MODALE I SKRÓTY KLAWISZOWE
+      ===================================================================== */
+      function openEditor() {
+        const b = document.getElementById('editor-body');
+        b.innerHTML = `
+          <div class="grid-3">
+            <div><label>Nazwa Drużyny 1</label><input class="input-field" id="ed-na" value="${esc(state.teamA.name)}" /></div>
+            <div><label>Nazwa Drużyny 2</label><input class="input-field" id="ed-nb" value="${esc(state.teamB.name)}" /></div>
+            <div><label>Źródło dżingla</label>
+              <select class="select-field" id="ed-jsrc">
+                <option value="youtube" ${state.jingleSource === 'youtube' ? 'selected' : ''}>YouTube (-XNa0ADaTu4)</option>
+                <option value="local" ${state.jingleSource === 'local' ? 'selected' : ''}>Lokalny plik MP3/MP4</option>
+                <option value="synth" ${state.jingleSource === 'synth' ? 'selected' : ''}>Syntezator offline</option>
+              </select>
+            </div>
+          </div>
+          <div><label>Wgraj lokalny dżingiel (opcjonalnie): </label><input class="input-field" type="file" id="ed-jfile" accept="audio/*,video/*" /></div>
+          ${state.mainRounds.map((rd, ri) => `
+            <div style="background:#0a0f1c;border:1px solid rgba(255,212,59,0.22);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+              <input class="input-field" data-erq="${ri}" value="${esc(rd.question)}" />
+              <div class="grid-2">${rd.answers.map((a, ai) => `<div style="display:grid;grid-template-columns:1fr 60px;gap:4px;"><input class="input-field" data-eat="${ri}:${ai}" value="${esc(a.text)}" /><input class="input-field" type="number" data-eap="${ri}:${ai}" value="${a.points}" /></div>`).join('')}</div>
+            </div>
+          `).join('')}
+        `;
+        document.getElementById('ed-jfile').onchange = (ev) => {
+          const f = ev.target.files?.[0]; if (!f) return;
+          if (localJingleUrl) URL.revokeObjectURL(localJingleUrl);
+          localJingleUrl = URL.createObjectURL(f);
+          state.jingleSource = 'local'; document.getElementById('ed-jsrc').value = 'local';
+          showToast('Wgrano lokalny dżingiel!');
+        };
+        document.getElementById('modal-editor').classList.add('open');
+      }
+
+      document.getElementById('btn-save-editor').onclick = () => {
+        state.teamA.name = document.getElementById('ed-na').value.trim() || 'Drużyna 1';
+        state.teamB.name = document.getElementById('ed-nb').value.trim() || 'Drużyna 2';
+        state.jingleSource = document.getElementById('ed-jsrc').value;
+        document.querySelectorAll('[data-erq]').forEach((i) => { state.mainRounds[Number(i.dataset.erq)].question = i.value; });
+        document.querySelectorAll('[data-eat]').forEach((i) => { const [ri, ai] = i.dataset.eat.split(':').map(Number); state.mainRounds[ri].answers[ai].text = i.value; });
+        document.querySelectorAll('[data-eap]').forEach((i) => { const [ri, ai] = i.dataset.eap.split(':').map(Number); state.mainRounds[ri].answers[ai].points = Number(i.value) || 0; });
+        broadcastState(); document.getElementById('modal-editor').classList.remove('open'); showToast('Zapisano zmiany!');
+      };
+
+      document.getElementById('btn-export-json').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sylwestrowa_familiada.json'; a.click();
+      };
+      document.getElementById('input-import-json').onchange = (ev) => {
+        const f = ev.target.files?.[0]; if (!f) return;
+        const fr = new FileReader();
+        fr.onload = () => { try { const p = JSON.parse(fr.result); if (p.mainRounds) { state = p; broadcastState(); document.getElementById('modal-editor').classList.remove('open'); showToast('Zaimportowano JSON!'); } } catch (e) { showToast('Błędny plik JSON'); } };
+        fr.readAsText(f);
+      };
+      document.getElementById('btn-restore-defaults').onclick = () => { state = getDefaultState(); broadcastState(); document.getElementById('modal-editor').classList.remove('open'); showToast('Przywrócono domyślne pytania'); };
+      document.getElementById('btn-reset-game').onclick = () => { executeCommand('RESET_GAME'); document.getElementById('modal-editor').classList.remove('open'); showToast('Nowa gra!'); };
+
+      function showToast(msg) {
+        const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+      }
+      function esc(s) { return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+      document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'));
+      document.getElementById('audio-unlock-hint').onclick = () => { getCtx(); document.getElementById('audio-unlock-hint').style.display = 'none'; };
+      document.getElementById('strike-overlay').onclick = () => document.getElementById('strike-overlay').classList.remove('show');
+      document.getElementById('btn-stop-jingle').onclick = stopJingle;
+
+      const openPilotModal = () => { renderQRCode(); updatePeerStatusUI(); document.getElementById('modal-pilot').classList.add('open'); };
+      document.getElementById('tv-corner-badge').onclick = openPilotModal;
+      document.getElementById('btn-open-pilot-modal').onclick = openPilotModal;
+      document.getElementById('bar-pilot-qr').onclick = openPilotModal;
+      document.getElementById('btn-switch-to-pilot-ui').onclick = () => { window.location.href = `${window.location.href.split('?')[0]}?pilot=`; };
+
+      document.getElementById('btn-copy-pilot-link').onclick = () => {
+        const url = getPilotUrl();
+        const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('Skopiowano link dla pilota!'); } catch (e) { showToast(url); }
+        document.body.removeChild(ta);
+      };
+      document.getElementById('btn-new-room-code').onclick = () => {
+        roomCode = generateCode();
+        try { sessionStorage.setItem(ROOM_KEY, roomCode); } catch (e) {}
+        pilotConns = []; initTvPeer(); renderQRCode(); updatePeerStatusUI(); showToast('Wygenerowano nowy kod!');
+      };
+
+      document.getElementById('bar-local-panel').onclick = () => {
+        const url = `${window.location.href.split('#')[0].split('?')[0]}?host=local`;
+        if (!window.open(url, 'FamiliadaLocalHost', 'width=480,height=840')) showToast('Zezwól na wyskakujące okna w przeglądarce.');
+      };
+      document.getElementById('bar-jingle').onclick = toggleJingle;
+      document.getElementById('bar-editor').onclick = openEditor;
+      document.getElementById('bar-toggle-mode').onclick = () => executeCommand('SET_MODE', { mode: state.mode === 'main' ? 'final' : 'main' });
+      document.getElementById('bar-fullscreen').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); };
+      document.getElementById('bar-hide').onclick = () => { document.getElementById('host-bar').classList.toggle('collapsed'); document.getElementById('tv-corner-badge').classList.toggle('hidden'); };
+      document.getElementById('bar-mute').onclick = () => executeCommand('TOGGLE_MUTE');
+
+      document.addEventListener('keydown', (ev) => {
+        if (appMode !== 'tv') return;
+        const tag = ev.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const k = ev.key.toLowerCase();
+        if (k === 'f') document.getElementById('bar-fullscreen').click();
+        else if (k === 'h') document.getElementById('bar-hide').click();
+        else if (k === 'z') executeCommand('UNDO');
+        else if (k === 'x') executeCommand('STRIKE', { faceoff: state.phase === 'faceoff' });
+        else if (k >= '1' && k <= '8' && state.mode === 'main') executeCommand('TOGGLE_ANS', { idx: Number(k) - 1 });
+        else if (ev.code === 'Space' && state.mode === 'final') { ev.preventDefault(); executeCommand('FINAL_TIMER', { op: 'toggle' }); }
+      });
+
+      /* =====================================================================
+         9. START APLIKACJI
+      ===================================================================== */
+      if (appMode === 'tv') {
+        document.getElementById('tv-app').style.display = 'flex';
+        document.getElementById('pilot-app').style.display = 'none';
+        renderTV();
+        setTimeout(initTvPeer, 400);
+      } else {
+        document.getElementById('tv-app').style.display = 'none';
+        document.getElementById('tv-corner-badge').style.display = 'none';
+        document.getElementById('audio-unlock-hint').style.display = 'none';
+        document.getElementById('pilot-app').style.display = 'block';
+        renderPilotUI();
+        if (appMode === 'pilot' && pilotRoomCode.length === 4) {
+          setTimeout(() => connectPilotToTv(pilotRoomCode), 500);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
