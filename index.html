@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sylwestrowa Familiada — Tablica TV i Pilot WebRTC</title>
-  <!-- Opcjonalne czcionki retro LED z solidnymi fallbackami offline -->
+  <!-- Czcionki retro LED z bezpiecznymi fallbackami offline -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-  <!-- PeerJS (WebRTC) i QRCode.js z bezpiecznymi fallbackami w JS -->
+  <!-- PeerJS (WebRTC) i QRCode.js -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
@@ -780,7 +780,7 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-    /* NAKŁADKI I MODALE (BEZ INLINE display:none!) */
+    /* NAKŁADKI I MODALE */
     #jingle-overlay {
       position: fixed;
       z-index: 140;
@@ -912,6 +912,18 @@
       min-height: 224px;
     }
 
+    .editor-section-title {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--led-yellow);
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 212, 59, 0.25);
+      margin-top: 4px;
+    }
+
     #toast {
       position: fixed;
       bottom: 78px;
@@ -925,7 +937,8 @@
       border-radius: 999px;
       font-weight: 700;
       display: none;
-      white-space: nowrap;
+      max-width: 92vw;
+      text-align: center;
     }
     #toast.show { display: block; }
 
@@ -1119,15 +1132,13 @@
 
   <div id="toast"></div>
 
-  <script src="https://www.youtube.com/iframe_api"></script>
-
   <script>
     (() => {
       'use strict';
 
-      const STORAGE_KEY = 'familiada_sylwester_v7';
-      const ROOM_KEY = 'familiada_room_code_v7';
-      const BC_NAME = 'familiada_sylwester_bc_v7';
+      const STORAGE_KEY = 'familiada_sylwester_v8';
+      const ROOM_KEY = 'familiada_room_code_v8';
+      const BC_NAME = 'familiada_sylwester_bc_v8';
       const YT_VIDEO_ID = 'UxXhGKCRT8Y';
       const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -1268,12 +1279,13 @@
               { text: "Palić papierosy", textEn: "Smoke cigarettes", points: 14 },
               { text: "Kupować prezenty", textEn: "Buy gifts", points: 10 }
             ]},
-            { question: "Wymień wymówkę spóźnialskiego.", questionEn: "Name an excuse used by someone who's late.", answers: [
-              { text: "Korki", textEn: "Traffic jam", points: 38 },
-              { text: "Zaspałem", textEn: "I overslept", points: 24 },
-              { text: "Autobus / tramwaj się spóźnił", textEn: "Bus / tram was late", points: 18 },
-              { text: "Nie mogłem znaleźć kluczy", textEn: "Couldn't find my keys", points: 12 },
-              { text: "Budzik nie zadzwonił", textEn: "Alarm didn't go off", points: 8 }
+            { question: "Najczęstsze postanowienie noworoczne?", questionEn: "Most common New Year's resolution?", answers: [
+              { text: "Schudnąć / dieta", textEn: "Lose weight / diet", points: 32 },
+              { text: "Siłownia / sport", textEn: "Gym / exercise", points: 22 },
+              { text: "Rzucić palenie", textEn: "Quit smoking", points: 18 },
+              { text: "Oszczędzać pieniądze", textEn: "Save money", points: 14 },
+              { text: "Uczyć się języka", textEn: "Learn a language", points: 8 },
+              { text: "Czytać więcej książek", textEn: "Read more books", points: 6 }
             ]}
           ],
           finalState: {
@@ -1335,23 +1347,27 @@
       }
 
       try {
-        bc = new BroadcastChannel(BC_NAME);
-        bc.onmessage = (ev) => {
-          if (!ev.data) return;
-          if (appMode === 'tv' && ev.data.type === 'CMD') {
-            executeCommand(ev.data.action, ev.data.payload);
-          } else if (appMode === 'local-host' && ev.data.type === 'STATE') {
-            state = ev.data.state;
-            renderPilotUI();
-          }
-        };
+        if (typeof BroadcastChannel !== 'undefined') {
+          bc = new BroadcastChannel(BC_NAME);
+          bc.onmessage = (ev) => {
+            if (!ev.data) return;
+            if (appMode === 'tv' && ev.data.type === 'CMD') {
+              executeCommand(ev.data.action, ev.data.payload);
+            } else if (appMode === 'local-host' && ev.data.type === 'STATE') {
+              state = ev.data.state;
+              renderPilotUI();
+            }
+          };
+        }
       } catch (e) {}
 
-      window.addEventListener('storage', (ev) => {
-        if (ev.key === STORAGE_KEY && ev.newValue && appMode === 'local-host') {
-          try { state = JSON.parse(ev.newValue); renderPilotUI(); } catch (e) {}
-        }
-      });
+      try {
+        window.addEventListener('storage', (ev) => {
+          if (ev.key === STORAGE_KEY && ev.newValue && appMode === 'local-host') {
+            try { state = JSON.parse(ev.newValue); renderPilotUI(); } catch (e) {}
+          }
+        });
+      } catch (e) {}
 
       function broadcastState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1406,7 +1422,7 @@
             conn.on('open', () => {
               peerStatus = 'connected';
               updatePeerStatusUI();
-              conn.send({ type: 'STATE', state });
+              try { conn.send({ type: 'STATE', state }); } catch (e) {}
             });
             conn.on('data', (data) => {
               if (!data) return;
@@ -1492,7 +1508,7 @@
 
       async function requestWakeLock() {
         try {
-          if ('wakeLock' in navigator && !wakeLockObj) {
+          if (navigator.wakeLock && !wakeLockObj) {
             wakeLockObj = await navigator.wakeLock.request('screen');
           }
         } catch (e) {}
@@ -1772,21 +1788,44 @@
       }
       function stopTimer() { state.finalState.timerRunning = false; if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } broadcastState(); }
 
-      window.onYouTubeIframeAPIReady = function () {
-        if (appMode !== 'tv') return;
+      function initYouTubePlayer() {
+        if (appMode !== 'tv' || ytPlayer || !window.YT || !window.YT.Player) return;
+        const playerVars = {
+          autoplay: 0,
+          controls: 0,
+          rel: 0,
+          playsinline: 1
+        };
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          playerVars.origin = window.location.origin;
+        }
         try {
           ytPlayer = new YT.Player('yt-jingle-player', {
             videoId: YT_VIDEO_ID,
-            host: 'https://www.youtube-nocookie.com',
-            playerVars: { autoplay: 0, controls: 0, rel: 0, modestbranding: 1, playsinline: 1 },
+            playerVars,
             events: {
               onReady: () => { ytReady = true; },
               onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) stopJingle(); },
-              onError: () => { stopJingle(); sfxSynthJingle(); }
+              onError: (e) => {
+                const code = e && e.data;
+                state.jingleLastError = `YouTube error ${code ?? '?'}`;
+                stopJingle();
+                if (code === 101 || code === 150 || code === 152 || code === 153) {
+                  showToast('YouTube zablokował osadzanie (błąd ' + code + '). Uruchom przez serwer HTTP lub wgraj MP3/MP4 w Edytorze.');
+                } else {
+                  showToast('Błąd YouTube (' + code + ') — odtwarzam dźwięk zastępczy.');
+                }
+                sfxSynthJingle();
+              }
             }
           });
-        } catch (e) {}
-      };
+        } catch (e) {
+          state.jingleLastError = String(e);
+        }
+      }
+
+      window.onYouTubeIframeAPIReady = initYouTubePlayer;
+      if (window.YT && window.YT.Player) initYouTubePlayer();
 
       function toggleJingle() { if (jinglePlaying) stopJingle(); else playJingle(); }
 
@@ -1801,16 +1840,43 @@
         const ytDiv = document.getElementById('yt-jingle-player');
         const lv = document.getElementById('local-jingle-video');
         if (state.jingleSource === 'local' && localJingleUrl) {
-          ytDiv.style.display = 'none'; lv.style.display = 'block';
+          if (ytDiv) ytDiv.style.display = 'none';
+          lv.style.display = 'block';
           lv.src = localJingleUrl; lv.currentTime = 0; lv.onended = stopJingle;
+          lv.muted = Boolean(state.soundMuted);
+          lv.volume = Math.max(0, Math.min(1, Number(state.soundVolume ?? 0.85)));
           lv.play().catch(() => {});
           return;
         }
-        lv.style.display = 'none'; ytDiv.style.display = 'block';
+        lv.style.display = 'none';
+        if (ytDiv) ytDiv.style.display = 'block';
+        if (!ytReady && window.YT && window.YT.Player && !ytPlayer) initYouTubePlayer();
         if (ytReady && ytPlayer && ytPlayer.playVideo) {
-          try { ytPlayer.seekTo(0, true); ytPlayer.unMute(); ytPlayer.playVideo(); jingleTimer = setTimeout(stopJingle, 21500); }
-          catch (e) { stopJingle(); sfxSynthJingle(); }
-        } else { stopJingle(); sfxSynthJingle(); }
+          try {
+            ytPlayer.seekTo(0, true);
+            if (state.soundMuted) {
+              ytPlayer.mute();
+            } else {
+              ytPlayer.unMute();
+              if (ytPlayer.setVolume) ytPlayer.setVolume(Math.round((state.soundVolume ?? 0.85) * 100));
+            }
+            ytPlayer.playVideo();
+            jingleTimer = setTimeout(stopJingle, 21500);
+          } catch (e) {
+            state.jingleLastError = String(e);
+            stopJingle();
+            showToast('Nie udało się uruchomić YouTube — odtwarzam dźwięk zastępczy.');
+            sfxSynthJingle();
+          }
+        } else {
+          stopJingle();
+          if (window.location.protocol === 'file:') {
+            showToast('YouTube często nie działa z pliku lokalnego (file://) — użyj serwera HTTP lub wgraj MP3/MP4.');
+          } else {
+            showToast('Odtwarzacz YouTube jeszcze się ładuje — odtwarzam dźwięk zastępczy.');
+          }
+          sfxSynthJingle();
+        }
       }
 
       function stopJingle() {
@@ -1824,18 +1890,23 @@
 
       let audioCtx = null;
       function getCtx() {
-        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        try {
+          if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        } catch (e) {}
         return audioCtx;
       }
       function okAudio() { return !state.soundMuted && appMode === 'tv'; }
       function tone(f, t, d, type = 'triangle', vol = 0.28) {
         if (!okAudio()) return;
         const c = getCtx(); if (!c) return;
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = type; o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.04);
+        try {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = type; o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(vol * (state.soundVolume ?? 0.85), t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + d);
+          o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.04);
+        } catch (e) {}
       }
       function sfxDing() { const c = getCtx(); if (!c) return; tone(880, c.currentTime, 0.7, 'triangle', 0.35); tone(1760, c.currentTime, 0.6, 'sine', 0.16); }
       function sfxSoft() { const c = getCtx(); if (!c) return; tone(620, c.currentTime, 0.3, 'sine', 0.16); }
@@ -1911,7 +1982,6 @@
         qb.innerHTML = `<div>${esc(r.question)}</div>${r.questionEn ? `<div class="q-en">${esc(r.questionEn)}</div>` : ''}`;
         qb.classList.toggle('hidden-q', isF || !state.showQuestionOnTV);
 
-        // Zasłona „Ukryty ekran” wewnątrz .board-frame
         const curtain = document.getElementById('tv-hidden-curtain');
         curtain.classList.toggle('show', Boolean(state.screenHidden));
         document.getElementById('curtain-name-a').textContent = state.teamA.name;
@@ -2256,11 +2326,20 @@
             </div>
           </div>
           <div><label>Wgraj lokalny dżingiel (opcjonalnie): </label><input class="input-field" type="file" id="ed-jfile" accept="audio/*,video/*" /></div>
+          <div class="editor-section-title">Rundy główne (1–10)</div>
           ${state.mainRounds.map((rd, ri) => `
             <div style="background:#0a0f1c;border:1px solid rgba(255,212,59,0.22);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;">
               <input class="input-field" data-erq="${ri}" value="${esc(rd.question)}" placeholder="Pytanie PL" />
               <input class="input-field" data-erqen="${ri}" value="${esc(rd.questionEn || '')}" placeholder="Pytanie EN (opcjonalnie)" style="font-size:0.84rem;color:#bfb286;" />
               <div class="grid-2">${rd.answers.map((a, ai) => `<div style="display:grid;grid-template-columns:1fr 60px;gap:4px;"><input class="input-field" data-eat="${ri}:${ai}" value="${esc(a.text)}" placeholder="Odpowiedź PL" /><input class="input-field" type="number" data-eap="${ri}:${ai}" value="${a.points}" /><input class="input-field" style="grid-column:1 / -1;font-size:0.8rem;color:#bfb286;" data-eaten="${ri}:${ai}" value="${esc(a.textEn || '')}" placeholder="Tłumaczenie EN" /></div>`).join('')}</div>
+            </div>
+          `).join('')}
+          <div class="editor-section-title">Pytania finałowe (1–5)</div>
+          ${state.finalQuestions.map((fq, fi) => `
+            <div style="background:#0a0f1c;border:1px solid rgba(255,212,59,0.22);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+              <input class="input-field" data-efq="${fi}" value="${esc(fq.question)}" placeholder="Pytanie finałowe PL" />
+              <input class="input-field" data-efqen="${fi}" value="${esc(fq.questionEn || '')}" placeholder="Pytanie finałowe EN" style="font-size:0.84rem;color:#bfb286;" />
+              <div class="grid-2">${fq.answers.map((a, ai) => `<div style="display:grid;grid-template-columns:1fr 60px;gap:4px;"><input class="input-field" data-efat="${fi}:${ai}" value="${esc(a.text)}" placeholder="Odpowiedź PL" /><input class="input-field" type="number" data-efap="${fi}:${ai}" value="${a.points}" /><input class="input-field" style="grid-column:1 / -1;font-size:0.8rem;color:#bfb286;" data-efaten="${fi}:${ai}" value="${esc(a.textEn || '')}" placeholder="Tłumaczenie EN" /></div>`).join('')}</div>
             </div>
           `).join('')}
         `;
@@ -2283,12 +2362,19 @@
         document.querySelectorAll('[data-eat]').forEach((i) => { const [ri, ai] = i.dataset.eat.split(':').map(Number); state.mainRounds[ri].answers[ai].text = i.value; });
         document.querySelectorAll('[data-eaten]').forEach((i) => { const [ri, ai] = i.dataset.eaten.split(':').map(Number); state.mainRounds[ri].answers[ai].textEn = i.value; });
         document.querySelectorAll('[data-eap]').forEach((i) => { const [ri, ai] = i.dataset.eap.split(':').map(Number); state.mainRounds[ri].answers[ai].points = Number(i.value) || 0; });
+        document.querySelectorAll('[data-efq]').forEach((i) => { state.finalQuestions[Number(i.dataset.efq)].question = i.value; });
+        document.querySelectorAll('[data-efqen]').forEach((i) => { state.finalQuestions[Number(i.dataset.efqen)].questionEn = i.value; });
+        document.querySelectorAll('[data-efat]').forEach((i) => { const [fi, ai] = i.dataset.efat.split(':').map(Number); state.finalQuestions[fi].answers[ai].text = i.value; });
+        document.querySelectorAll('[data-efaten]').forEach((i) => { const [fi, ai] = i.dataset.efaten.split(':').map(Number); state.finalQuestions[fi].answers[ai].textEn = i.value; });
+        document.querySelectorAll('[data-efap]').forEach((i) => { const [fi, ai] = i.dataset.efap.split(':').map(Number); state.finalQuestions[fi].answers[ai].points = Number(i.value) || 0; });
         broadcastState(); closeModalById('modal-editor'); showToast('Zapisano zmiany!');
       };
 
       document.getElementById('btn-export-json').onclick = () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sylwestrowa_familiada.json'; a.click();
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sylwestrowa_familiada.json'; a.click();
+        } catch (e) { showToast('Nie udało się wyeksportować JSON'); }
       };
       document.getElementById('input-import-json').onchange = (ev) => {
         const f = ev.target.files?.[0]; if (!f) return;
@@ -2304,11 +2390,10 @@
         t.style.removeProperty('display');
         t.textContent = msg;
         t.classList.add('show');
-        setTimeout(() => t.classList.remove('show'), 2500);
+        setTimeout(() => t.classList.remove('show'), 3200);
       }
       function esc(s) { return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
-      // Zamykanie modali przyciskiem [data-close], kliknięciem w tło lub Escape
       document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => closeModalById(b.dataset.close));
       document.querySelectorAll('.modal-backdrop').forEach((bd) => {
         bd.addEventListener('click', (ev) => {
@@ -2342,13 +2427,20 @@
 
       document.getElementById('bar-local-panel').onclick = () => {
         const url = `${window.location.href.split('#')[0].split('?')[0]}?host=local`;
-        if (!window.open(url, 'FamiliadaLocalHost', 'width=480,height=840')) showToast('Zezwól na wyskakujące okna w przeglądarce.');
+        try {
+          if (!window.open(url, 'FamiliadaLocalHost', 'width=480,height=840')) showToast('Zezwól na wyskakujące okna w przeglądarce.');
+        } catch (e) { showToast('Nie udało się otworzyć drugiego okna.'); }
       };
       document.getElementById('bar-jingle').onclick = toggleJingle;
       document.getElementById('bar-toggle-hidden').onclick = () => executeCommand('TOGGLE_HIDDEN');
       document.getElementById('bar-editor').onclick = openEditor;
       document.getElementById('bar-toggle-mode').onclick = () => executeCommand('SET_MODE', { mode: state.mode === 'main' ? 'final' : 'main' });
-      document.getElementById('bar-fullscreen').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); };
+      document.getElementById('bar-fullscreen').onclick = () => {
+        try {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+          else document.exitFullscreen?.().catch(() => {});
+        } catch (e) {}
+      };
       document.getElementById('bar-hide').onclick = () => { document.getElementById('host-bar').classList.toggle('collapsed'); document.getElementById('tv-corner-badge').classList.toggle('hidden'); };
       document.getElementById('bar-mute').onclick = () => executeCommand('TOGGLE_MUTE');
 
@@ -2387,5 +2479,6 @@
       }
     })();
   </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
