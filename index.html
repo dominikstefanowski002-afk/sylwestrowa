@@ -277,12 +277,13 @@
       align-items: center;
       gap: 2px;
     }
-    .question-banner .q-en {
-      font-size: clamp(0.76rem, 1.12vw, 1.05rem);
+    .q-en {
+      font-size: 0.62em;
       font-weight: 600;
-      color: rgba(255, 224, 130, 0.72);
+      color: #bfb286;
       text-shadow: none;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
     }
     .question-banner.hidden-q { display: none; }
 
@@ -450,12 +451,28 @@
       border-color: rgba(255, 193, 7, 0.55);
       background: linear-gradient(90deg, rgba(255, 193, 7, 0.09), rgba(255, 193, 7, 0.03));
     }
+
+    @keyframes ledFlipIn {
+      0% { transform: scaleY(0.15); opacity: 0.4; filter: brightness(1.8); }
+      60% { transform: scaleY(1.03); opacity: 1; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
     .ans-text-wrap {
       display: flex;
       flex-direction: column;
       justify-content: center;
       min-width: 0;
       overflow: hidden;
+    }
+    .ans-num {
+      font-family: var(--font-mono);
+      font-size: clamp(1.3rem, 2.4vw, 2.3rem);
+      font-weight: 800;
+      color: var(--led-amber);
+      text-align: center;
+      border-right: 2px solid rgba(255, 212, 59, 0.2);
+      padding-right: 8px;
     }
     .ans-text {
       font-size: clamp(1.02rem, 2.05vw, 1.92rem);
@@ -467,87 +484,16 @@
       text-overflow: ellipsis;
       line-height: 1.08;
     }
-    .ans-text-en {
-      font-size: clamp(0.72rem, 1.08vw, 1.02rem);
+    .ans-en {
+      font-size: 0.6em;
       font-weight: 600;
-      color: #c9b468;
+      color: #bfb286;
       text-shadow: none;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       line-height: 1.15;
-    }
-    .en-sub {
-      font-size: 0.62em;
-      font-weight: 600;
-      color: #c9b468;
-      text-shadow: none;
-      letter-spacing: 0.03em;
-      line-height: 1.2;
-    }
-    .hidden-screen-panel {
-      background: radial-gradient(circle at 50% 40%, rgba(255, 193, 7, 0.14), #04070e 72%);
-      border: 3px solid rgba(255, 212, 59, 0.45);
-      border-radius: 16px;
-      padding: clamp(20px, 3vw, 48px) clamp(16px, 2.5vw, 36px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 12px;
-      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.92), 0 0 36px rgba(255, 193, 7, 0.14);
-      min-height: 280px;
-    }
-    .hidden-screen-logo {
-      font-size: clamp(1.4rem, 2.8vw, 2.6rem);
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-    .hidden-screen-main {
-      font-family: var(--font-mono);
-      font-size: clamp(1.2rem, 2.3vw, 2.2rem);
-      font-weight: 800;
-      color: #fff6cf;
-      letter-spacing: 0.06em;
-    }
-    .hidden-screen-sub {
-      font-family: var(--font-mono);
-      font-size: clamp(0.82rem, 1.2vw, 1.12rem);
-      color: #c9b468;
-      letter-spacing: 0.05em;
-    }
-    .hidden-screen-meta {
-      margin-top: 8px;
-      padding: 6px 18px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 212, 59, 0.4);
-      background: rgba(255, 212, 59, 0.08);
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      color: #d6c278;
-    }
-    .pilot-hidden-banner {
-      background: rgba(245, 158, 11, 0.18);
-      border: 2px solid #f59e0b;
-      color: #fde68a;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      text-align: center;
-    }
-    .pilot-big-btn.warn-active {
-      background: linear-gradient(180deg, #f59e0b, #d97706);
-      border-color: #fde68a;
-      color: #111;
-    }
-    .ctrl-btn.warn-active {
-      background: rgba(245, 158, 11, 0.25);
-      border-color: #f59e0b;
-      color: #fde68a;
     }
     .ans-dots {
       font-family: var(--font-mono);
@@ -567,7 +513,80 @@
     }
     .ans-pts.hidden-pts { color: rgba(255, 212, 59, 0.26); }
 
-    .final-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 1.6vw, 20px); margin-top: 12px; }
+    /* ZASŁONA „UKRYTY EKRAN” DLA GRACZY */
+    #tv-hidden-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 193, 7, 0.18), rgba(8, 12, 22, 0.99) 70%),
+        #050811;
+      border-radius: 14px;
+    }
+    #tv-hidden-curtain.show { display: flex; }
+    .curtain-logo {
+      font-size: clamp(1.8rem, 4.2vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .curtain-subtitle {
+      font-family: var(--font-mono);
+      font-size: clamp(1rem, 2vw, 1.75rem);
+      font-weight: 700;
+      color: #fff3c4;
+      letter-spacing: 0.05em;
+    }
+    .curtain-scores {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(14px, 3vw, 40px);
+      width: 100%;
+      max-width: 720px;
+      margin-top: 10px;
+    }
+    .curtain-team-box {
+      background: rgba(4, 7, 14, 0.92);
+      border: 2.5px solid rgba(255, 212, 59, 0.45);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+    .curtain-team-name {
+      font-size: clamp(1rem, 1.6vw, 1.45rem);
+      font-weight: 700;
+      color: #e2e8f0;
+      text-transform: uppercase;
+    }
+    .curtain-team-score {
+      font-family: var(--font-mono);
+      font-size: clamp(2.4rem, 4.5vw, 4rem);
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .curtain-goal {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: #bfb286;
+      letter-spacing: 0.06em;
+    }
+
+    /* FINAŁ */
+    .final-stage {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(12px, 1.6vw, 20px);
+      margin-top: 12px;
+    }
     .final-top-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }
     .final-timer-box { background: #04070d; border: 3px solid var(--led-amber); border-radius: 14px; padding: 8px 28px; text-align: center; }
     .final-timer-val { font-family: var(--font-mono); font-size: clamp(2.4rem, 4.8vw, 4.4rem); font-weight: 800; line-height: 1; }
@@ -575,10 +594,11 @@
     @keyframes pulseUrgent { from { opacity: 1; } to { opacity: 0.45; } }
     .final-columns { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2vw, 30px); }
     .final-col { background: #04070e; border: 2.5px solid rgba(255, 212, 59, 0.32); border-radius: 16px; padding: clamp(12px, 1.5vw, 20px); display: flex; flex-direction: column; gap: 10px; }
+    .final-col-header { display: flex; justify-content: space-between; align-items: center; font-size: clamp(1rem, 1.6vw, 1.45rem); font-weight: 700; padding-bottom: 8px; border-bottom: 2px solid rgba(255, 212, 59, 0.2); }
     .final-row { display: grid; grid-template-columns: 1fr clamp(64px, 7vw, 96px); gap: 10px; align-items: center; min-height: clamp(50px, 6.4vh, 72px); padding: 6px 14px; border-radius: 10px; background: var(--bg-tile); border: 2px solid rgba(255, 212, 59, 0.22); }
     .final-row.revealed { border-color: var(--led-yellow); background: linear-gradient(90deg, rgba(255, 212, 59, 0.14), rgba(255, 193, 7, 0.05)); }
     .final-ans-text { font-size: clamp(0.98rem, 1.72vw, 1.58rem); font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.08; }
-    .final-ans-en { font-size: clamp(0.7rem, 1.0vw, 0.94rem); font-weight: 600; color: rgba(255, 224, 130, 0.72); text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+    .final-en { font-size: 0.6em; font-weight: 600; color: #bfb286; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
     .final-pts-val { font-family: var(--font-mono); font-size: clamp(1.2rem, 2vw, 1.9rem); font-weight: 800; text-align: right; border-left: 2px solid rgba(255, 212, 59, 0.2); padding-left: 10px; }
     .final-sum-bar { background: #04070d; border: 3px solid var(--led-yellow); border-radius: 14px; padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .final-progress-wrap { flex: 1; height: 18px; background: #141a28; border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(255, 212, 59, 0.35); }
@@ -623,8 +643,10 @@
     .ctrl-btn:hover { background: #232c42; border-color: var(--led-yellow); color: var(--led-yellow); }
     .ctrl-btn.primary { background: linear-gradient(180deg, #ffda3b, #e0a500); color: #111; border-color: #ffe87a; }
     .ctrl-btn.danger { background: rgba(255, 42, 42, 0.16); border-color: rgba(255, 42, 42, 0.65); color: #ff8080; }
+    .ctrl-btn.warn-active { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #111; }
     .ctrl-btn.active-state { background: rgba(255, 212, 59, 0.24); border-color: var(--led-yellow); color: var(--led-yellow); }
 
+    /* TRYB PILOT NA TELEFONIE */
     #pilot-app {
       display: none;
       min-height: 100vh;
@@ -671,6 +693,17 @@
       padding: 12px;
     }
 
+    .pilot-hidden-banner {
+      background: rgba(245, 158, 11, 0.2);
+      border: 2px solid #f59e0b;
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
     .pilot-ans-btn {
       width: 100%;
       min-height: 52px;
@@ -692,7 +725,7 @@
       background: rgba(34, 197, 94, 0.15);
       border-color: #22c55e;
       color: #86efac;
-      opacity: 0.8;
+      opacity: 0.85;
     }
 
     .pilot-big-btn {
@@ -713,6 +746,7 @@
     }
     .pilot-big-btn.primary { background: linear-gradient(180deg, #ffda3b, #e0a500); color: #111; border-color: #ffe87a; }
     .pilot-big-btn.danger { background: rgba(255, 42, 42, 0.22); border-color: #ff4444; color: #ff9c9c; }
+    .pilot-big-btn.warn-active { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #111; }
     .pilot-big-btn.active { border-color: var(--led-yellow); background: rgba(255, 212, 59, 0.24); color: var(--led-yellow); }
 
     .pilot-tabs {
@@ -746,26 +780,50 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-    #jingle-overlay { position: fixed; z-index: 140; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    /* NAKŁADKI I MODALE (BEZ INLINE display:none!) */
+    #jingle-overlay {
+      position: fixed;
+      z-index: 140;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
     #jingle-overlay.mode-video { inset: 0; background: rgba(3, 5, 10, 0.9); backdrop-filter: blur(6px); padding: 20px; }
     #jingle-overlay.mode-bg { right: 18px; bottom: 84px; width: 220px; background: #080c16; border: 2px solid var(--led-yellow); border-radius: 12px; padding: 8px; }
     #jingle-overlay.show { display: flex; }
     .jingle-frame-wrap { width: 100%; max-width: 820px; aspect-ratio: 16 / 9; background: #000; border: 3px solid var(--led-yellow); border-radius: 14px; overflow: hidden; }
     #yt-jingle-player, #local-jingle-video { width: 100%; height: 100%; border: 0; display: block; }
+    #local-jingle-video { display: none; }
 
     #strike-overlay {
-      position: fixed; inset: 0; z-index: 170; display: none;
-      align-items: center; justify-content: center; gap: clamp(14px, 3vw, 40px);
-      background: rgba(12, 0, 0, 0.8); backdrop-filter: blur(4px); cursor: pointer;
+      position: fixed;
+      inset: 0;
+      z-index: 170;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 3vw, 40px);
+      background: rgba(12, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      cursor: pointer;
     }
     #strike-overlay.show { display: flex; animation: strikeShake 0.42s ease; }
     .big-x-box {
-      width: clamp(120px, 22vw, 270px); height: clamp(150px, 28vw, 330px);
-      border: clamp(8px, 1.4vw, 18px) solid var(--led-red); border-radius: 22px;
+      width: clamp(120px, 22vw, 270px);
+      height: clamp(150px, 28vw, 330px);
+      border: clamp(8px, 1.4vw, 18px) solid var(--led-red);
+      border-radius: 22px;
       background: rgba(35, 0, 0, 0.92);
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-mono); font-size: clamp(6rem, 15vw, 15rem); font-weight: 800;
-      color: var(--led-red); text-shadow: 0 0 36px var(--led-red-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: clamp(6rem, 15vw, 15rem);
+      font-weight: 800;
+      color: var(--led-red);
+      text-shadow: 0 0 36px var(--led-red-glow);
     }
     @keyframes strikeShake {
       0%, 100% { transform: translateX(0); }
@@ -776,36 +834,98 @@
     }
 
     #repeat-banner {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 175;
-      display: none; padding: 22px 54px; border-radius: 18px;
-      border: 6px solid #ff6a00; background: rgba(24, 8, 0, 0.96); color: #ff9d00;
-      font-family: var(--font-mono); font-size: clamp(2.2rem, 6vw, 5rem); font-weight: 800;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 175;
+      display: none;
+      padding: 22px 54px;
+      border-radius: 18px;
+      border: 6px solid #ff6a00;
+      background: rgba(24, 8, 0, 0.96);
+      color: #ff9d00;
+      font-family: var(--font-mono);
+      font-size: clamp(2.2rem, 6vw, 5rem);
+      font-weight: 800;
+      text-align: center;
     }
     #repeat-banner.show { display: block; }
 
-    .modal-backdrop { position: fixed; inset: 0; z-index: 220; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal-card { background: #101624; border: 2px solid var(--led-amber); border-radius: 16px; width: 100%; max-width: 920px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; color: #f5ecd0; }
+    .modal-card {
+      background: #101624;
+      border: 2px solid var(--led-amber);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: #f5ecd0;
+    }
     .modal-header { padding: 14px 20px; border-bottom: 1.5px solid rgba(255, 212, 59, 0.25); display: flex; justify-content: space-between; align-items: center; background: #161e30; }
     .modal-header h2 { margin: 0; font-size: 1.2rem; color: var(--led-yellow); }
     .modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
     .modal-footer { padding: 12px 20px; border-top: 1.5px solid rgba(255, 212, 59, 0.2); display: flex; justify-content: flex-end; gap: 8px; background: #161e30; flex-wrap: wrap; }
 
     .input-field, .select-field {
-      background: #070b14; border: 1.5px solid rgba(255, 212, 59, 0.3); color: #fff5d1;
-      border-radius: 8px; padding: 8px 10px; font-family: var(--font-display); font-size: 0.92rem; width: 100%;
+      background: #070b14;
+      border: 1.5px solid rgba(255, 212, 59, 0.3);
+      color: #fff5d1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      width: 100%;
     }
     .room-code-big {
-      font-family: var(--font-mono); font-size: 3.4rem; font-weight: 800;
-      letter-spacing: 0.22em; color: var(--led-yellow); text-shadow: 0 0 20px var(--led-glow);
+      font-family: var(--font-mono);
+      font-size: 3.4rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--led-yellow);
+      text-shadow: 0 0 20px var(--led-glow);
       text-align: center;
     }
-    #qr-container { background: #fff; padding: 14px; border-radius: 14px; display: inline-flex; justify-content: center; align-items: center; margin: 0 auto; }
+    #qr-container {
+      background: #fff;
+      padding: 14px;
+      border-radius: 14px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto;
+      min-width: 224px;
+      min-height: 224px;
+    }
 
     #toast {
-      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); z-index: 300;
-      background: #131926; border: 2px solid var(--led-yellow); color: var(--led-yellow);
-      padding: 10px 20px; border-radius: 999px; font-weight: 700; display: none; white-space: nowrap;
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 300;
+      background: #131926;
+      border: 2px solid var(--led-yellow);
+      color: var(--led-yellow);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: none;
+      white-space: nowrap;
     }
     #toast.show { display: block; }
 
@@ -815,6 +935,7 @@
       .game-stage { grid-template-columns: 1fr 1fr; }
       .answers-board { grid-column: 1 / -1; order: -1; }
       .final-columns { grid-template-columns: 1fr; }
+      .curtain-scores { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -831,6 +952,23 @@
 
   <div id="tv-app">
     <div class="board-frame">
+      <!-- ZASŁONA „UKRYTY EKRAN” (z-index: 15, poniżej modali z-index: 220) -->
+      <div id="tv-hidden-curtain">
+        <div class="curtain-logo led-text">SYLWESTROWA FAMILIADA</div>
+        <div class="curtain-subtitle">Zaraz kolejna runda! / Next round coming up!</div>
+        <div class="curtain-scores">
+          <div class="curtain-team-box">
+            <div class="curtain-team-name" id="curtain-name-a">Drużyna 1</div>
+            <div class="curtain-team-score led-text" id="curtain-score-a">0</div>
+          </div>
+          <div class="curtain-team-box">
+            <div class="curtain-team-name" id="curtain-name-b">Drużyna 2</div>
+            <div class="curtain-team-score led-text" id="curtain-score-b">0</div>
+          </div>
+        </div>
+        <div class="curtain-goal">Cel do Finału: ponad 300 pkt • Final qualification: over 300 pts</div>
+      </div>
+
       <header class="tv-header">
         <div>
           <h1 class="show-title led-text" id="tv-show-title">SYLWESTROWA FAMILIADA</h1>
@@ -841,7 +979,7 @@
         </div>
 
         <div class="bank-box">
-          <div class="bank-label" id="tv-bank-label">SUMA</div>
+          <div class="bank-label" id="tv-bank-label">PULA</div>
           <div class="bank-value led-text" id="tv-bank-value">0</div>
           <div class="bank-sub" id="tv-bank-sub">suma: 0 × 1</div>
         </div>
@@ -867,12 +1005,6 @@
         </aside>
 
         <section class="answers-board" id="tv-answers-board"></section>
-        <section class="hidden-screen-panel" id="tv-hidden-screen" style="display:none;">
-          <div class="hidden-screen-logo led-text">SYLWESTROWA FAMILIADA</div>
-          <div class="hidden-screen-main" id="tv-hidden-main">ZARAZ ZACZYNAMY! / STARTING SOON!</div>
-          <div class="hidden-screen-sub" id="tv-hidden-sub">Oczekiwanie na prowadzącego • Waiting for host</div>
-          <div class="hidden-screen-meta" id="tv-hidden-meta">RUNDA 1 • ×1</div>
-        </section>
 
         <aside class="team-panel" id="panel-team-b">
           <div class="team-active-pill" id="pill-team-b">PRZY ODPOWIEDZI</div>
@@ -885,7 +1017,7 @@
         </aside>
       </main>
 
-      <main class="final-stage" id="tv-final-stage" style="display:none;">
+      <main class="final-stage" id="tv-final-stage">
         <div class="final-top-bar">
           <div class="badge" id="tv-final-team-badge" style="justify-self:start;">FINAŁ • CEL: 200 PKT</div>
           <div class="final-timer-box">
@@ -894,7 +1026,7 @@
           </div>
           <div class="badge" id="tv-final-privacy-badge" style="justify-self:end;">ODPOWIEDZI WIDOCZNE</div>
         </div>
-        <div class="status-ribbon qualified" id="tv-final-win-banner" style="display:none;"></div>
+        <div class="status-ribbon qualified" id="tv-final-win-banner"></div>
         <div class="final-columns">
           <div class="final-col">
             <div class="final-col-header led-text"><span id="tv-final-p1-name">GRACZ 1</span><span id="tv-final-sum-p1">0 PKT</span></div>
@@ -930,20 +1062,20 @@
     </nav>
   </div>
 
-  <div id="pilot-app" style="display:none;"></div>
+  <div id="pilot-app"></div>
 
-  <div id="jingle-overlay" class="mode-video" style="display:none;">
+  <div id="jingle-overlay" class="mode-video">
     <div class="jingle-frame-wrap">
       <div id="yt-jingle-player"></div>
-      <video id="local-jingle-video" style="display:none;" playsinline></video>
+      <video id="local-jingle-video" playsinline></video>
     </div>
     <button class="ctrl-btn danger" id="btn-stop-jingle">⏹ Zatrzymaj dżingiel</button>
   </div>
 
-  <div id="strike-overlay" style="display:none;"></div>
-  <div id="repeat-banner" style="display:none;">DUBEL! BYŁO! / DUPLICATE!</div>
+  <div id="strike-overlay"></div>
+  <div id="repeat-banner">DUBEL! BYŁO! / DUPLICATE!</div>
 
-  <div class="modal-backdrop" id="modal-pilot" style="display:none;">
+  <div class="modal-backdrop" id="modal-pilot">
     <div class="modal-card" style="max-width:520px;text-align:center;">
       <div class="modal-header">
         <h2>📱 Połącz telefon (Pilot)</h2>
@@ -965,7 +1097,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="modal-editor" style="display:none;">
+  <div class="modal-backdrop" id="modal-editor">
     <div class="modal-card">
       <div class="modal-header">
         <h2>⚙️ Edytor pytań, drużyn i dżingla</h2>
@@ -985,7 +1117,7 @@
     </div>
   </div>
 
-  <div id="toast" style="display:none;"></div>
+  <div id="toast"></div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
 
@@ -993,9 +1125,9 @@
     (() => {
       'use strict';
 
-      const STORAGE_KEY = 'familiada_sylwester_v6';
-      const ROOM_KEY = 'familiada_room_code_v6';
-      const BC_NAME = 'familiada_sylwester_bc_v6';
+      const STORAGE_KEY = 'familiada_sylwester_v7';
+      const ROOM_KEY = 'familiada_room_code_v7';
+      const BC_NAME = 'familiada_sylwester_bc_v7';
       const YT_VIDEO_ID = 'UxXhGKCRT8Y';
       const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -1019,7 +1151,7 @@
           currentRound: 0,
           showQuestionOnTV: true,
           screenHidden: false,
-          autoHideOnRoundChange: false,
+          autoHideOnRoundChange: true,
           soundMuted: false,
           soundVolume: 0.85,
           jingleMode: 'video',
@@ -1027,120 +1159,121 @@
           jingleLastError: '',
           qualifiedAnnounced: { A: false, B: false },
           mainRounds: [
-            { question: "Wymówka, żeby nie iść na imprezę sylwestrową?", questionEn: "Excuse not to go to a New Year's Eve party?", multiplier: 1, answers: [
+            { question: "Wymówka, żeby nie iść na imprezę sylwestrową?", questionEn: "Excuse to skip a New Year's Eve party?", multiplier: 1, answers: [
               { text: "Jestem chory", textEn: "I'm sick", points: 32, revealed: false, bonus: false },
               { text: "Zostaję w domu / śpię", textEn: "Staying home / sleeping", points: 24, revealed: false, bonus: false },
               { text: "Nie mam z kim iść", textEn: "No one to go with", points: 18, revealed: false, bonus: false },
               { text: "Praca / dyżur", textEn: "Work / night shift", points: 14, revealed: false, bonus: false },
-              { text: "Brak transportu", textEn: "No ride / transport", points: 12, revealed: false, bonus: false }
+              { text: "Brak transportu", textEn: "No transportation", points: 12, revealed: false, bonus: false }
             ]},
             { question: "Co najczęściej psuje się w samochodzie?", questionEn: "What breaks down most often in a car?", multiplier: 1, answers: [
               { text: "Akumulator", textEn: "Battery", points: 26, revealed: false, bonus: false },
               { text: "Opony / koło", textEn: "Tires / flat tire", points: 20, revealed: false, bonus: false },
               { text: "Hamulce / klocki", textEn: "Brakes / brake pads", points: 16, revealed: false, bonus: false },
-              { text: "Żarówki / światła", textEn: "Bulbs / headlights", points: 12, revealed: false, bonus: false },
+              { text: "Żarówki / światła", textEn: "Bulbs / lights", points: 12, revealed: false, bonus: false },
               { text: "Zawieszenie", textEn: "Suspension", points: 10, revealed: false, bonus: false },
               { text: "Sprzęgło / skrzynia biegów", textEn: "Clutch / gearbox", points: 9, revealed: false, bonus: false },
               { text: "Alternator / elektryka", textEn: "Alternator / electronics", points: 7, revealed: false, bonus: false }
             ]},
             { question: "Gdzie Polacy najchętniej spędzają Sylwestra?", questionEn: "Where do Poles most like to spend New Year's Eve?", multiplier: 1, answers: [
               { text: "Domówka u znajomych", textEn: "House party with friends", points: 36, revealed: false, bonus: false },
-              { text: "W domu przed TV", textEn: "At home in front of TV", points: 24, revealed: false, bonus: false },
-              { text: "Sala / bal / klub", textEn: "Hall / ball / club", points: 16, revealed: false, bonus: false },
+              { text: "W domu przed TV", textEn: "At home in front of the TV", points: 24, revealed: false, bonus: false },
+              { text: "Sala / bal / klub", textEn: "Banquet hall / ball / club", points: 16, revealed: false, bonus: false },
               { text: "W górach", textEn: "In the mountains", points: 14, revealed: false, bonus: false },
-              { text: "Rynek / koncert plenerowy", textEn: "Market square / outdoor concert", points: 10, revealed: false, bonus: false }
+              { text: "Rynek / koncert plenerowy", textEn: "Town square / outdoor concert", points: 10, revealed: false, bonus: false }
             ]},
             { question: "Co robi człowiek zaraz po przebudzeniu?", questionEn: "What does a person do right after waking up?", multiplier: 2, answers: [
-              { text: "Sprawdza telefon", textEn: "Checks the phone", points: 28, revealed: false, bonus: false },
+              { text: "Sprawdza telefon", textEn: "Checks their phone", points: 28, revealed: false, bonus: false },
               { text: "Idzie do łazienki", textEn: "Goes to the bathroom", points: 24, revealed: false, bonus: false },
               { text: "Wyłącza budzik", textEn: "Turns off the alarm", points: 18, revealed: false, bonus: false },
               { text: "Przeciąga się / ziewa", textEn: "Stretches / yawns", points: 12, revealed: false, bonus: false },
               { text: "Pije wodę / kawę", textEn: "Drinks water / coffee", points: 10, revealed: false, bonus: false },
               { text: "Myje zęby / twarz", textEn: "Brushes teeth / washes face", points: 8, revealed: false, bonus: false }
             ]},
-            { question: "Wymień lekturę szkolną", questionEn: "Name a school required reading book", multiplier: 3, answers: [
-              { text: "Pan Tadeusz", textEn: "Pan Tadeusz (by A. Mickiewicz)", points: 30, revealed: false, bonus: false },
-              { text: "Dziady", textEn: "Forefathers' Eve (Dziady)", points: 20, revealed: false, bonus: false },
-              { text: "Lalka", textEn: "The Doll (Lalka)", points: 16, revealed: false, bonus: false },
-              { text: "Krzyżacy", textEn: "The Teutonic Knights", points: 13, revealed: false, bonus: false },
-              { text: "Quo Vadis", textEn: "Quo Vadis", points: 11, revealed: false, bonus: false },
-              { text: "Kamienie na szaniec", textEn: "Stones for the Rampart", points: 10, revealed: false, bonus: false }
+            { question: "Wymień lekturę szkolną", questionEn: "Name a school reading book", multiplier: 3, answers: [
+              { text: "Pan Tadeusz", textEn: "Pan Tadeusz", points: 32, revealed: false, bonus: false },
+              { text: "Lalka", textEn: "The Doll", points: 22, revealed: false, bonus: false },
+              { text: "Krzyżacy", textEn: "The Knights of the Cross", points: 16, revealed: false, bonus: false },
+              { text: "Dziady", textEn: "Forefathers' Eve", points: 12, revealed: false, bonus: false },
+              { text: "Balladyna", textEn: "Balladyna", points: 10, revealed: false, bonus: false },
+              { text: "Mały Książę", textEn: "The Little Prince", points: 8, revealed: false, bonus: false }
             ]},
-            { question: "Co najczęściej robimy tuż przed północą w Sylwestra?", questionEn: "What do we most often do right before midnight on New Year's Eve?", multiplier: 3, answers: [
-              { text: "Odliczamy sekundy", textEn: "Counting down the seconds", points: 34, revealed: false, bonus: false },
-              { text: "Otwieramy szampana", textEn: "Opening champagne", points: 24, revealed: false, bonus: false },
-              { text: "Składamy życzenia", textEn: "Exchanging wishes", points: 16, revealed: false, bonus: false },
-              { text: "Robimy zdjęcia", textEn: "Taking photos", points: 11, revealed: false, bonus: false },
-              { text: "Wychodzimy na zewnątrz", textEn: "Going outside", points: 9, revealed: false, bonus: false },
-              { text: "Patrzymy w TV / telefon", textEn: "Watching TV / phone", points: 6, revealed: false, bonus: false }
+            { question: "Co najczęściej robimy tuż przed północą w Sylwestra?", questionEn: "What do we most often do just before midnight on NYE?", multiplier: 3, answers: [
+              { text: "Odliczamy sekundy", textEn: "Count down the seconds", points: 34, revealed: false, bonus: false },
+              { text: "Otwieramy szampana", textEn: "Open champagne", points: 24, revealed: false, bonus: false },
+              { text: "Składamy życzenia", textEn: "Wish each other well", points: 16, revealed: false, bonus: false },
+              { text: "Robimy zdjęcia", textEn: "Take photos", points: 11, revealed: false, bonus: false },
+              { text: "Wychodzimy na zewnątrz", textEn: "Go outside", points: 9, revealed: false, bonus: false },
+              { text: "Patrzymy w TV / telefon", textEn: "Watch TV / check phone", points: 6, revealed: false, bonus: false }
             ]},
             { question: "Rzecz, którą najłatwiej zgubić na imprezie sylwestrowej?", questionEn: "Something easiest to lose at a New Year's Eve party?", multiplier: 3, answers: [
               { text: "Telefon", textEn: "Phone", points: 30, revealed: false, bonus: false },
-              { text: "Kieliszek / szklanka", textEn: "Glass / cup", points: 24, revealed: false, bonus: false },
+              { text: "Kieliszek / szklanka", textEn: "Glass / champagne flute", points: 24, revealed: false, bonus: false },
               { text: "Kurtka / szalik", textEn: "Jacket / scarf", points: 18, revealed: false, bonus: false },
               { text: "Klucze", textEn: "Keys", points: 15, revealed: false, bonus: false },
               { text: "Portfel / karta", textEn: "Wallet / card", points: 13, revealed: false, bonus: false }
             ]},
-            { question: "Czego najbardziej cieszymy się 1 stycznia?", questionEn: "What are we happiest about on January 1st?", multiplier: 3, answers: [
+            { question: "Czego najbardziej cieszymy się 1 stycznia?", questionEn: "What makes us happiest on January 1st?", multiplier: 3, answers: [
               { text: "Że można dłużej pospać", textEn: "Sleeping in longer", points: 34, revealed: false, bonus: false },
-              { text: "Dzień wolny od pracy", textEn: "Day off from work", points: 25, revealed: false, bonus: false },
+              { text: "Dzień wolny od pracy", textEn: "Day off work", points: 25, revealed: false, bonus: false },
               { text: "Resztki jedzenia", textEn: "Leftover food", points: 16, revealed: false, bonus: false },
               { text: "Skoki / koncert w TV", textEn: "Ski jumping / TV concert", points: 11, revealed: false, bonus: false },
               { text: "Brak kaca", textEn: "No hangover", points: 8, revealed: false, bonus: false },
               { text: "Nowy Rok / czysty start", textEn: "New Year / fresh start", points: 6, revealed: false, bonus: false }
             ]},
             { question: "Co robimy, kiedy nie możemy zasnąć?", questionEn: "What do we do when we can't fall asleep?", multiplier: 3, answers: [
-              { text: "Przeglądamy telefon", textEn: "Scroll on the phone", points: 30, revealed: false, bonus: false },
-              { text: "Przewracamy się w łóżku", textEn: "Toss and turn", points: 22, revealed: false, bonus: false },
-              { text: "Liczymy barany", textEn: "Count sheep", points: 16, revealed: false, bonus: false },
-              { text: "Włączamy TV / muzykę", textEn: "Watch TV / listen to music", points: 13, revealed: false, bonus: false },
+              { text: "Przeglądamy telefon", textEn: "Scroll on our phone", points: 34, revealed: false, bonus: false },
+              { text: "Przewracamy się z boku na bok", textEn: "Toss and turn", points: 24, revealed: false, bonus: false },
+              { text: "Liczymy barany", textEn: "Count sheep", points: 15, revealed: false, bonus: false },
               { text: "Czytamy książkę", textEn: "Read a book", points: 11, revealed: false, bonus: false },
-              { text: "Idziemy po wodę / przekąskę", textEn: "Get water / a snack", points: 8, revealed: false, bonus: false }
+              { text: "Wstajemy po wodę / jedzenie", textEn: "Get up for water / snack", points: 9, revealed: false, bonus: false },
+              { text: "Oglądamy TV / film", textEn: "Watch TV / a movie", points: 7, revealed: false, bonus: false }
             ]},
             { question: "Wymień rzecz, którą ludzie robią w łazience.", questionEn: "Name something people do in the bathroom.", multiplier: 3, answers: [
               { text: "Myją zęby", textEn: "Brush their teeth", points: 28, revealed: false, bonus: false },
               { text: "Biorą prysznic / kąpiel", textEn: "Take a shower / bath", points: 24, revealed: false, bonus: false },
               { text: "Korzystają z toalety", textEn: "Use the toilet", points: 20, revealed: false, bonus: false },
               { text: "Myją ręce / twarz", textEn: "Wash hands / face", points: 12, revealed: false, bonus: false },
-              { text: "Patrzą w lustro / fryzura", textEn: "Look in mirror / fix hair", points: 10, revealed: false, bonus: false },
-              { text: "Śpiewają / sprawdzają telefon", textEn: "Sing / check phone", points: 6, revealed: false, bonus: false }
+              { text: "Czeszą się / robią makijaż", textEn: "Brush hair / do makeup", points: 10, revealed: false, bonus: false },
+              { text: "Goli się / śpiewa", textEn: "Shave / sing", points: 6, revealed: false, bonus: false }
             ]}
           ],
           finalQuestions: [
             { question: "Ulubiony napój sylwestrowy?", questionEn: "Favorite New Year's Eve drink?", answers: [
-              { text: "Szampan", textEn: "Champagne", points: 40 },
+              { text: "Szampan", textEn: "Champagne", points: 42 },
               { text: "Prosecco", textEn: "Prosecco", points: 24 },
-              { text: "Whisky z colą", textEn: "Whiskey and coke", points: 15 },
-              { text: "Wódka / drinki", textEn: "Vodka / cocktails", points: 12 },
-              { text: "Pikolo", textEn: "Sparkling juice", points: 9 }
+              { text: "Whisky z colą", textEn: "Whiskey & cola", points: 14 },
+              { text: "Wódka / drinki", textEn: "Vodka / cocktails", points: 11 },
+              { text: "Pikolo", textEn: "Sparkling apple juice", points: 6 },
+              { text: "Aperol", textEn: "Aperol Spritz", points: 3 }
             ]},
             { question: "Pierwsze słowo 1 stycznia rano?", questionEn: "First word on January 1st morning?", answers: [
-              { text: "Wody / pić", textEn: "Water / drink", points: 36 },
-              { text: "Głowa / kac", textEn: "Headache / hangover", points: 26 },
+              { text: "Wody / pić", textEn: "Water / thirsty", points: 36 },
+              { text: "Głowa / kac", textEn: "Head / hangover", points: 26 },
               { text: "Spać / łóżko", textEn: "Sleep / bed", points: 20 },
               { text: "Kawa", textEn: "Coffee", points: 12 },
               { text: "Szczęśliwego Nowego Roku", textEn: "Happy New Year", points: 6 }
             ]},
-            { question: "Inaczej Pani", questionEn: "Another word for Lady / Ma'am", answers: [
-              { text: "Kobieta", textEn: "Woman", points: 34 },
+            { question: "Inaczej Pani", questionEn: "Another word for lady / Mrs.", answers: [
+              { text: "Kobieta", textEn: "Woman", points: 38 },
               { text: "Dama", textEn: "Lady", points: 26 },
-              { text: "Dziewczyna", textEn: "Girl / young lady", points: 16 },
-              { text: "Nauczycielka", textEn: "Teacher", points: 14 },
-              { text: "Małżonka / żona", textEn: "Wife / Mrs.", points: 10 }
+              { text: "Nauczycielka", textEn: "Female teacher", points: 16 },
+              { text: "Dziewczyna", textEn: "Girl / young woman", points: 12 },
+              { text: "Mężatka / Żona", textEn: "Married woman / wife", points: 8 }
             ]},
             { question: "Co można robić po kryjomu?", questionEn: "What can you do in secret?", answers: [
-              { text: "Podjadać / jeść słodycze", textEn: "Snacking / eating sweets", points: 34 },
-              { text: "Palić papierosy", textEn: "Smoking", points: 22 },
-              { text: "Podsłuchiwać / podglądać", textEn: "Eavesdropping / peeking", points: 18 },
-              { text: "Sprawdzać telefon", textEn: "Checking a phone", points: 14 },
-              { text: "Oglądać / uciekać", textEn: "Watching / sneaking out", points: 12 }
+              { text: "Podjadać słodycze", textEn: "Sneak sweets / snacks", points: 34 },
+              { text: "Sprawdzać telefon", textEn: "Check your phone", points: 24 },
+              { text: "Plotkować", textEn: "Gossip", points: 18 },
+              { text: "Palić papierosy", textEn: "Smoke cigarettes", points: 14 },
+              { text: "Kupować prezenty", textEn: "Buy gifts", points: 10 }
             ]},
-            { question: "Wymień wymówkę spóźnialskiego.", questionEn: "Name a latecomer's excuse.", answers: [
-              { text: "Korki na drodze", textEn: "Traffic jam", points: 36 },
+            { question: "Wymień wymówkę spóźnialskiego.", questionEn: "Name an excuse used by someone who's late.", answers: [
+              { text: "Korki", textEn: "Traffic jam", points: 38 },
               { text: "Zaspałem", textEn: "I overslept", points: 24 },
-              { text: "Autobus / pociąg się spóźnił", textEn: "Bus / train was late", points: 18 },
+              { text: "Autobus / tramwaj się spóźnił", textEn: "Bus / tram was late", points: 18 },
               { text: "Nie mogłem znaleźć kluczy", textEn: "Couldn't find my keys", points: 12 },
-              { text: "Zegar się zepsuł / budzik nie zadzwonił", textEn: "Alarm didn't go off", points: 10 }
+              { text: "Budzik nie zadzwonił", textEn: "Alarm didn't go off", points: 8 }
             ]}
           ],
           finalState: {
@@ -1391,12 +1524,50 @@
       function renderQRCode() {
         const container = document.getElementById('qr-container');
         if (!container) return;
+        const url = getPilotUrl();
         container.innerHTML = '';
-        if (typeof QRCode === 'undefined') {
-          container.innerHTML = '<div style="color:#111;font-size:0.85rem;padding:12px;">Brak internetu — wpisz ręcznie kod pokoju w telefonie.</div>';
-          return;
+
+        let qrOk = false;
+        if (typeof QRCode !== 'undefined') {
+          try {
+            new QRCode(container, { text: url, width: 196, height: 196, correctLevel: QRCode.CorrectLevel.M });
+            qrOk = true;
+          } catch (e) {
+            qrOk = false;
+          }
         }
-        new QRCode(container, { text: getPilotUrl(), width: 196, height: 196, correctLevel: QRCode.CorrectLevel.M });
+
+        if (!qrOk) {
+          const img = document.createElement('img');
+          img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(url)}`;
+          img.alt = 'Kod QR';
+          img.width = 196;
+          img.height = 196;
+          img.onerror = () => {
+            container.innerHTML = `<div style="color:#111;font-size:0.86rem;padding:12px;word-break:break-all;"><strong>Kod pokoju: ${esc(roomCode)}</strong><br/>Link:<br/>${esc(url)}</div>`;
+          };
+          container.appendChild(img);
+        }
+      }
+
+      function openModalById(id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        m.style.removeProperty('display');
+        m.classList.add('open');
+      }
+
+      function closeModalById(id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        m.classList.remove('open');
+        m.style.removeProperty('display');
+      }
+
+      function openPilotModal() {
+        openModalById('modal-pilot');
+        try { renderQRCode(); } catch (e) {}
+        try { updatePeerStatusUI(); } catch (e) {}
       }
 
       function getRound() { return state.mainRounds[state.currentRound] || state.mainRounds[0]; }
@@ -1623,6 +1794,7 @@
         clearTimeout(jingleTimer);
         if (state.jingleSource === 'synth') { sfxSynthJingle(); return; }
         const ov = document.getElementById('jingle-overlay');
+        ov.style.removeProperty('display');
         ov.classList.remove('mode-video', 'mode-bg');
         ov.classList.add(state.jingleMode === 'bg' ? 'mode-bg' : 'mode-video', 'show');
         jinglePlaying = true;
@@ -1643,7 +1815,9 @@
 
       function stopJingle() {
         clearTimeout(jingleTimer); jinglePlaying = false;
-        document.getElementById('jingle-overlay').classList.remove('show');
+        const ov = document.getElementById('jingle-overlay');
+        ov.classList.remove('show');
+        ov.style.removeProperty('display');
         try { if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch (e) {}
         try { const lv = document.getElementById('local-jingle-video'); lv.pause(); lv.currentTime = 0; } catch (e) {}
       }
@@ -1699,12 +1873,14 @@
 
       function showStrike(cnt) {
         const el = document.getElementById('strike-overlay');
+        el.style.removeProperty('display');
         el.innerHTML = Array.from({ length: Math.max(1, Math.min(3, cnt)) }, () => `<div class="big-x-box">X</div>`).join('');
         el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
         clearTimeout(strikeTimer); strikeTimer = setTimeout(() => el.classList.remove('show'), 1800);
       }
       function showRepeat() {
         const el = document.getElementById('repeat-banner');
+        el.style.removeProperty('display');
         el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
         clearTimeout(repeatTimer); repeatTimer = setTimeout(() => el.classList.remove('show'), 1500);
       }
@@ -1728,49 +1904,38 @@
         const fTotal = p1Sum + p2Sum;
 
         document.getElementById('tv-bank-label').textContent = isF ? 'SUMA / TOTAL' : 'PULA / BANK';
-        document.getElementById('tv-bank-value').textContent = state.screenHidden ? '--' : (isF ? fTotal : bank);
-        document.getElementById('tv-bank-sub').textContent = state.screenHidden ? `×${mult} • ukryty ekran` : (isF ? 'cel: 200 pkt' : `suma: ${raw} × ${mult}`);
+        document.getElementById('tv-bank-value').textContent = isF ? fTotal : bank;
+        document.getElementById('tv-bank-sub').textContent = isF ? 'cel: 200 pkt' : `suma: ${raw} × ${mult}`;
 
         const qb = document.getElementById('tv-question-banner');
-        qb.innerHTML = `<div>${esc(r.question)}</div>${r.questionEn ? `<div class="q-en en-sub">${esc(r.questionEn)}</div>` : ''}`;
-        qb.classList.toggle('hidden-q', isF || state.screenHidden || !state.showQuestionOnTV);
+        qb.innerHTML = `<div>${esc(r.question)}</div>${r.questionEn ? `<div class="q-en">${esc(r.questionEn)}</div>` : ''}`;
+        qb.classList.toggle('hidden-q', isF || !state.showQuestionOnTV);
+
+        // Zasłona „Ukryty ekran” wewnątrz .board-frame
+        const curtain = document.getElementById('tv-hidden-curtain');
+        curtain.classList.toggle('show', Boolean(state.screenHidden));
+        document.getElementById('curtain-name-a').textContent = state.teamA.name;
+        document.getElementById('curtain-score-a').textContent = state.teamA.score;
+        document.getElementById('curtain-name-b').textContent = state.teamB.name;
+        document.getElementById('curtain-score-b').textContent = state.teamB.score;
 
         const barHiddenBtn = document.getElementById('bar-toggle-hidden');
         if (barHiddenBtn) {
-          barHiddenBtn.textContent = state.screenHidden ? '👁 Pokaż ekran' : '🙈 Ukryty ekran';
-          barHiddenBtn.classList.toggle('warn-active', state.screenHidden);
+          barHiddenBtn.textContent = state.screenHidden ? '👁 Pokaż ekran TV' : '🙈 Ukryty ekran';
+          barHiddenBtn.classList.toggle('warn-active', Boolean(state.screenHidden));
         }
 
         const rib = document.getElementById('tv-status-ribbon');
         rib.className = 'status-ribbon';
         if (!isF && state.phase === 'steal') { rib.textContent = `PRZEJĘCIE / STEAL: ${tName(other(state.originalTeam))}`; rib.classList.add('steal'); }
         else if (!isF && qual) { rib.textContent = `🏆 AWANS DO FINAŁU / FINALIST: ${tName(qual)}!`; rib.classList.add('qualified'); }
-        else if (!isF && (state.teamA.score === 300 || state.teamB.score === 300)) { rib.textContent = 'Dokładnie 300 pkt — brakuje 1 pkt! / 1 pt short!'; rib.classList.add('qualified'); }
+        else if (!isF && (state.teamA.score === 300 || state.teamB.score === 300)) { rib.textContent = 'Dokładnie 300 pkt — brakuje 1 pkt do Finału! / 1 pt short!'; rib.classList.add('qualified'); }
 
         const mainStageEl = document.getElementById('tv-main-stage');
         const finalStageEl = document.getElementById('tv-final-stage');
-        const answersBoardEl = document.getElementById('tv-answers-board');
-        const hiddenScreenEl = document.getElementById('tv-hidden-screen');
-        const hiddenMainEl = document.getElementById('tv-hidden-main');
-        const hiddenSubEl = document.getElementById('tv-hidden-sub');
-        const hiddenMetaEl = document.getElementById('tv-hidden-meta');
+        mainStageEl.style.display = isF ? 'none' : 'grid';
+        finalStageEl.style.display = isF ? 'flex' : 'none';
 
-        if (isF) {
-          mainStageEl.style.display = 'none';
-          finalStageEl.style.display = 'flex';
-        } else {
-          mainStageEl.style.display = 'grid';
-          finalStageEl.style.display = 'none';
-          answersBoardEl.style.display = state.screenHidden ? 'none' : 'flex';
-          hiddenScreenEl.style.display = state.screenHidden ? 'flex' : 'none';
-          if (state.screenHidden) {
-            hiddenMainEl.textContent = state.currentRound === 0 && state.teamA.score === 0 && state.teamB.score === 0
-              ? 'ZARAZ ZACZYNAMY! / STARTING SOON!'
-              : 'ZARAZ KOLEJNA RUNDA / NEXT ROUND SOON';
-            hiddenSubEl.textContent = 'Oczekiwanie na prowadzącego • Waiting for host';
-            hiddenMetaEl.textContent = `RUNDA ${state.currentRound + 1} • ×${mult}`;
-          }
-        }
         document.getElementById('bar-mute').textContent = state.soundMuted ? '🔇 Dźwięk OFF' : '🔊 Dźwięk ON';
 
         if (!isF) {
@@ -1778,8 +1943,8 @@
           document.getElementById('tv-score-a').textContent = state.teamA.score;
           document.getElementById('tv-name-b').textContent = state.teamB.name;
           document.getElementById('tv-score-b').textContent = state.teamB.score;
-          document.getElementById('tv-goal-a').textContent = state.teamA.score > 300 ? 'AWANS! / FINALIST!' : (state.teamA.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${301 - state.teamA.score} / To final: ${301 - state.teamA.score}`);
-          document.getElementById('tv-goal-b').textContent = state.teamB.score > 300 ? 'AWANS! / FINALIST!' : (state.teamB.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${301 - state.teamB.score} / To final: ${301 - state.teamB.score}`);
+          document.getElementById('tv-goal-a').textContent = state.teamA.score > 300 ? 'AWANS! / FINALIST!' : (state.teamA.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${301 - state.teamA.score} pkt`);
+          document.getElementById('tv-goal-b').textContent = state.teamB.score > 300 ? 'AWANS! / FINALIST!' : (state.teamB.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${301 - state.teamB.score} pkt`);
 
           const pa = document.getElementById('panel-team-a'), pb2 = document.getElementById('panel-team-b');
           const pillA = document.getElementById('pill-team-a'), pillB = document.getElementById('pill-team-b');
@@ -1807,7 +1972,7 @@
             row.onclick = () => executeCommand('TOGGLE_ANS', { idx });
             row.innerHTML = `<div class="ans-num">${idx + 1}</div>` +
               (a.revealed
-                ? `<div class="ans-text-wrap"><div class="ans-text led-text">${esc(a.text.toUpperCase())}</div>${a.textEn ? `<div class="ans-text-en">${esc(a.textEn)}</div>` : ''}</div>`
+                ? `<div class="ans-text-wrap"><div class="ans-text led-text">${esc(a.text.toUpperCase())}</div>${a.textEn ? `<div class="ans-en">${esc(a.textEn)}</div>` : ''}</div>`
                 : `<div class="ans-dots">....................................</div>`) +
               `<div class="ans-pts ${a.revealed ? 'led-text' : 'hidden-pts'}">${a.revealed ? a.points : '--'}</div>`;
             board.appendChild(row);
@@ -1837,7 +2002,7 @@
               const sT = !hide && it.showText && it.text, sP = !hide && it.showPoints;
               const d = document.createElement('div'); d.className = 'final-row' + (sT || sP ? ' revealed' : '');
               d.innerHTML = (sT
-                ? `<div class="ans-text-wrap"><div class="final-ans-text led-text">${esc(it.text.toUpperCase())}</div>${it.textEn ? `<div class="final-ans-en">${esc(it.textEn)}</div>` : ''}</div>`
+                ? `<div class="ans-text-wrap"><div class="final-ans-text led-text">${esc(it.text.toUpperCase())}</div>${it.textEn ? `<div class="final-en">${esc(it.textEn)}</div>` : ''}</div>`
                 : `<div class="ans-dots">..................</div>`) +
                 `<div class="final-pts-val ${sP ? 'led-text' : 'hidden-pts'}">${sP ? it.points : '--'}</div>`;
               w.appendChild(d);
@@ -1884,14 +2049,14 @@
             <div class="pilot-card">
               <div style="font-size:0.8rem;color:#9aa3b8;margin-bottom:4px;">PYTANIE (R${state.currentRound + 1} • ×${r.multiplier})</div>
               <div style="font-size:1.08rem;font-weight:700;color:#fff;">${esc(r.question)}</div>
-              ${r.questionEn ? `<div style="font-size:0.84rem;color:rgba(255,224,130,0.72);margin-top:2px;">${esc(r.questionEn)}</div>` : ''}
+              ${r.questionEn ? `<div style="font-size:0.84rem;color:#bfb286;margin-top:2px;">${esc(r.questionEn)}</div>` : ''}
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               ${r.answers.map((a, i) => `
                 <button class="pilot-ans-btn ${a.revealed ? 'is-revealed' : ''}" data-cmd-ans="${i}">
                   <div style="display:flex;flex-direction:column;gap:1px;">
                     <span>${i + 1}. ${esc(a.text)}</span>
-                    ${a.textEn ? `<span style="font-size:0.78rem;color:rgba(255,224,130,0.72);font-weight:600;">${esc(a.textEn)}</span>` : ''}
+                    ${a.textEn ? `<span style="font-size:0.78rem;color:#bfb286;font-weight:600;">${esc(a.textEn)}</span>` : ''}
                   </div>
                   <span>${a.points} ${a.revealed ? '✓' : ''}</span>
                 </button>
@@ -1937,12 +2102,12 @@
             ${state.finalState[pk].map((row, i) => `
               <div class="pilot-card" style="display:flex;flex-direction:column;gap:6px;">
                 <div style="font-size:0.86rem;color:#fff;font-weight:700;">${i + 1}. ${esc(state.finalQuestions[i]?.question || '')}</div>
-                ${state.finalQuestions[i]?.questionEn ? `<div style="font-size:0.76rem;color:rgba(255,224,130,0.72);margin-top:-3px;">${esc(state.finalQuestions[i].questionEn)}</div>` : ''}
+                ${state.finalQuestions[i]?.questionEn ? `<div style="font-size:0.76rem;color:#bfb286;margin-top:-3px;">${esc(state.finalQuestions[i].questionEn)}</div>` : ''}
                 <div style="display:grid;grid-template-columns:1fr 68px;gap:6px;">
                   <input class="input-field" data-fp="${pk}:${i}:text" value="${esc(row.text)}" placeholder="Odpowiedź PL..." />
                   <input class="input-field" type="number" data-fp="${pk}:${i}:points" value="${row.points}" />
                 </div>
-                <input class="input-field" data-fp="${pk}:${i}:textEn" value="${esc(row.textEn || '')}" placeholder="Tłumaczenie EN (opcjonalnie)..." style="font-size:0.82rem;color:rgba(255,224,130,0.88);" />
+                <input class="input-field" data-fp="${pk}:${i}:textEn" value="${esc(row.textEn || '')}" placeholder="Tłumaczenie EN (opcjonalnie)..." style="font-size:0.82rem;color:#bfb286;" />
                 <div class="grid-2">
                   <button class="pilot-big-btn ${row.showText ? 'active' : ''}" data-ft="${pk}:${i}:showText">Wyślij tekst</button>
                   <button class="pilot-big-btn ${row.showPoints ? 'active' : ''}" data-ft="${pk}:${i}:showPoints">Odsłoń pkt</button>
@@ -2044,6 +2209,14 @@
           root.querySelector('#pf-timer').onclick = () => sendCmd('FINAL_TIMER', { op: 'toggle' });
           root.querySelector('#pf-repeat').onclick = () => sendCmd('SFX', { name: 'repeat' });
           root.querySelector('#pf-hide').onclick = () => sendCmd('FINAL_HIDE_P1');
+          root.querySelectorAll('[data-fp]').forEach((inp) => inp.onchange = () => {
+            const [pk, idx, k] = inp.dataset.fp.split(':');
+            sendCmd('FINAL_SET', { pk, idx: Number(idx), [k]: k === 'points' ? Number(inp.value) || 0 : inp.value });
+          });
+          root.querySelectorAll('[data-ft]').forEach((b) => b.onclick = () => {
+            const [pk, idx, k] = b.dataset.ft.split(':');
+            sendCmd('FINAL_SET', { pk, idx: Number(idx), [k]: !state.finalState[pk][Number(idx)][k] });
+          });
           root.querySelectorAll('[data-fhidx]').forEach((b) => b.onclick = () => {
             const pk = b.dataset.fpk;
             const idx = Number(b.dataset.fidx);
@@ -2051,16 +2224,6 @@
             const ans = state.finalQuestions[idx]?.answers?.[hIdx];
             if (!ans) return;
             sendCmd('FINAL_SET', { pk, idx, text: ans.text, textEn: ans.textEn || '', points: ans.points });
-          });
-          root.querySelectorAll('[data-ft]').forEach((b) => b.onclick = () => {
-            const [pk, idx, k] = b.dataset.ft.split(':');
-            sendCmd('FINAL_SET', { pk, idx: Number(idx), [k]: !state.finalState[pk][Number(idx)][k] });
-          });
-          root.querySelectorAll('[data-fh]').forEach((b) => b.onclick = () => {
-            const ptsArr = b.dataset.fh.split(':');
-            const pk = ptsArr[0], idx = Number(ptsArr[1]), points = Number(ptsArr[ptsArr.length - 1]);
-            const text = ptsArr.slice(2, -1).join(':');
-            sendCmd('FINAL_SET', { pk, idx, text, points });
           });
         } else {
           root.querySelector('#ps-na').onchange = (e) => sendCmd('SET_TEAM_NAME', { team: 'A', name: e.target.value });
@@ -2096,8 +2259,8 @@
           ${state.mainRounds.map((rd, ri) => `
             <div style="background:#0a0f1c;border:1px solid rgba(255,212,59,0.22);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;">
               <input class="input-field" data-erq="${ri}" value="${esc(rd.question)}" placeholder="Pytanie PL" />
-              <input class="input-field" data-erqen="${ri}" value="${esc(rd.questionEn || '')}" placeholder="Pytanie EN (opcjonalnie)" style="font-size:0.84rem;color:rgba(255,224,130,0.88);" />
-              <div class="grid-2">${rd.answers.map((a, ai) => `<div style="display:grid;grid-template-columns:1fr 60px;gap:4px;"><input class="input-field" data-eat="${ri}:${ai}" value="${esc(a.text)}" placeholder="Odpowiedź PL" /><input class="input-field" type="number" data-eap="${ri}:${ai}" value="${a.points}" /><input class="input-field" style="grid-column:1 / -1;font-size:0.8rem;color:rgba(255,224,130,0.88);" data-eaten="${ri}:${ai}" value="${esc(a.textEn || '')}" placeholder="Tłumaczenie EN" /></div>`).join('')}</div>
+              <input class="input-field" data-erqen="${ri}" value="${esc(rd.questionEn || '')}" placeholder="Pytanie EN (opcjonalnie)" style="font-size:0.84rem;color:#bfb286;" />
+              <div class="grid-2">${rd.answers.map((a, ai) => `<div style="display:grid;grid-template-columns:1fr 60px;gap:4px;"><input class="input-field" data-eat="${ri}:${ai}" value="${esc(a.text)}" placeholder="Odpowiedź PL" /><input class="input-field" type="number" data-eap="${ri}:${ai}" value="${a.points}" /><input class="input-field" style="grid-column:1 / -1;font-size:0.8rem;color:#bfb286;" data-eaten="${ri}:${ai}" value="${esc(a.textEn || '')}" placeholder="Tłumaczenie EN" /></div>`).join('')}</div>
             </div>
           `).join('')}
         `;
@@ -2108,7 +2271,7 @@
           state.jingleSource = 'local'; document.getElementById('ed-jsrc').value = 'local';
           showToast('Wgrano lokalny dżingiel!');
         };
-        document.getElementById('modal-editor').classList.add('open');
+        openModalById('modal-editor');
       }
 
       document.getElementById('btn-save-editor').onclick = () => {
@@ -2120,7 +2283,7 @@
         document.querySelectorAll('[data-eat]').forEach((i) => { const [ri, ai] = i.dataset.eat.split(':').map(Number); state.mainRounds[ri].answers[ai].text = i.value; });
         document.querySelectorAll('[data-eaten]').forEach((i) => { const [ri, ai] = i.dataset.eaten.split(':').map(Number); state.mainRounds[ri].answers[ai].textEn = i.value; });
         document.querySelectorAll('[data-eap]').forEach((i) => { const [ri, ai] = i.dataset.eap.split(':').map(Number); state.mainRounds[ri].answers[ai].points = Number(i.value) || 0; });
-        broadcastState(); document.getElementById('modal-editor').classList.remove('open'); showToast('Zapisano zmiany!');
+        broadcastState(); closeModalById('modal-editor'); showToast('Zapisano zmiany!');
       };
 
       document.getElementById('btn-export-json').onclick = () => {
@@ -2130,24 +2293,33 @@
       document.getElementById('input-import-json').onchange = (ev) => {
         const f = ev.target.files?.[0]; if (!f) return;
         const fr = new FileReader();
-        fr.onload = () => { try { const p = JSON.parse(fr.result); if (p.mainRounds) { state = p; broadcastState(); document.getElementById('modal-editor').classList.remove('open'); showToast('Zaimportowano JSON!'); } } catch (e) { showToast('Błędny plik JSON'); } };
+        fr.onload = () => { try { const p = JSON.parse(fr.result); if (p.mainRounds) { state = p; broadcastState(); closeModalById('modal-editor'); showToast('Zaimportowano JSON!'); } } catch (e) { showToast('Błędny plik JSON'); } };
         fr.readAsText(f);
       };
-      document.getElementById('btn-restore-defaults').onclick = () => { state = getDefaultState(); broadcastState(); document.getElementById('modal-editor').classList.remove('open'); showToast('Przywrócono domyślne pytania'); };
-      document.getElementById('btn-reset-game').onclick = () => { executeCommand('RESET_GAME'); document.getElementById('modal-editor').classList.remove('open'); showToast('Nowa gra!'); };
+      document.getElementById('btn-restore-defaults').onclick = () => { state = getDefaultState(); broadcastState(); closeModalById('modal-editor'); showToast('Przywrócono domyślne pytania'); };
+      document.getElementById('btn-reset-game').onclick = () => { executeCommand('RESET_GAME'); closeModalById('modal-editor'); showToast('Nowa gra!'); };
 
       function showToast(msg) {
-        const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+        const t = document.getElementById('toast');
+        t.style.removeProperty('display');
+        t.textContent = msg;
+        t.classList.add('show');
         setTimeout(() => t.classList.remove('show'), 2500);
       }
       function esc(s) { return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
-      document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'));
+      // Zamykanie modali przyciskiem [data-close], kliknięciem w tło lub Escape
+      document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => closeModalById(b.dataset.close));
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+        bd.addEventListener('click', (ev) => {
+          if (ev.target === bd) closeModalById(bd.id);
+        });
+      });
+
       document.getElementById('audio-unlock-hint').onclick = () => { getCtx(); document.getElementById('audio-unlock-hint').style.display = 'none'; };
       document.getElementById('strike-overlay').onclick = () => document.getElementById('strike-overlay').classList.remove('show');
       document.getElementById('btn-stop-jingle').onclick = stopJingle;
 
-      const openPilotModal = () => { renderQRCode(); updatePeerStatusUI(); document.getElementById('modal-pilot').classList.add('open'); };
       document.getElementById('tv-corner-badge').onclick = openPilotModal;
       document.getElementById('btn-open-pilot-modal').onclick = openPilotModal;
       document.getElementById('bar-pilot-qr').onclick = openPilotModal;
@@ -2162,7 +2334,10 @@
       document.getElementById('btn-new-room-code').onclick = () => {
         roomCode = generateCode();
         try { sessionStorage.setItem(ROOM_KEY, roomCode); } catch (e) {}
-        pilotConns = []; initTvPeer(); renderQRCode(); updatePeerStatusUI(); showToast('Wygenerowano nowy kod!');
+        pilotConns = []; initTvPeer();
+        try { renderQRCode(); } catch (e) {}
+        try { updatePeerStatusUI(); } catch (e) {}
+        showToast('Wygenerowano nowy kod!');
       };
 
       document.getElementById('bar-local-panel').onclick = () => {
@@ -2178,6 +2353,10 @@
       document.getElementById('bar-mute').onclick = () => executeCommand('TOGGLE_MUTE');
 
       document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModalById(m.id));
+          return;
+        }
         if (appMode !== 'tv') return;
         const tag = ev.target?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
