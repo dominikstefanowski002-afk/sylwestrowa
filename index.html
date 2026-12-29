@@ -1011,7 +1011,7 @@
           <div class="team-active-pill" id="pill-team-a">PRZY ODPOWIEDZI</div>
           <div class="team-name led-text" id="tv-name-a">Drużyna 1</div>
           <div class="team-score led-text" id="tv-score-a">0</div>
-          <div class="team-goal-mini" id="tv-goal-a">Do finału: 301 pkt</div>
+          <div class="team-goal-mini" id="tv-goal-a">Do finału: 1001 pkt</div>
           <div class="strike-slots" id="strikes-a">
             <div class="strike-slot">X</div><div class="strike-slot">X</div><div class="strike-slot">X</div>
           </div>
@@ -1023,7 +1023,7 @@
           <div class="team-active-pill" id="pill-team-b">PRZY ODPOWIEDZI</div>
           <div class="team-name led-text" id="tv-name-b">Drużyna 2</div>
           <div class="team-score led-text" id="tv-score-b">0</div>
-          <div class="team-goal-mini" id="tv-goal-b">Do finału: 301 pkt</div>
+          <div class="team-goal-mini" id="tv-goal-b">Do finału: 1001 pkt</div>
           <div class="strike-slots" id="strikes-b">
             <div class="strike-slot">X</div><div class="strike-slot">X</div><div class="strike-slot">X</div>
           </div>
@@ -2013,8 +2013,8 @@
           document.getElementById('tv-score-a').textContent = state.teamA.score;
           document.getElementById('tv-name-b').textContent = state.teamB.name;
           document.getElementById('tv-score-b').textContent = state.teamB.score;
-          document.getElementById('tv-goal-a').textContent = state.teamA.score > 300 ? 'AWANS! / FINALIST!' : (state.teamA.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${301 - state.teamA.score} pkt`);
-          document.getElementById('tv-goal-b').textContent = state.teamB.score > 300 ? 'AWANS! / FINALIST!' : (state.teamB.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${301 - state.teamB.score} pkt`);
+          document.getElementById('tv-goal-a').textContent = state.teamA.score > 300 ? 'AWANS! / FINALIST!' : (state.teamA.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${1001 - state.teamA.score} pkt`);
+          document.getElementById('tv-goal-b').textContent = state.teamB.score > 300 ? 'AWANS! / FINALIST!' : (state.teamB.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${1001 - state.teamB.score} pkt`);
 
           const pa = document.getElementById('panel-team-a'), pb2 = document.getElementById('panel-team-b');
           const pillA = document.getElementById('pill-team-a'), pillB = document.getElementById('pill-team-b');
