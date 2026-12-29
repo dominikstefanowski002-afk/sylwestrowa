@@ -272,6 +272,17 @@
       text-align: center;
       font-size: clamp(1rem, 2vw, 1.8rem);
       font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .question-banner .q-en {
+      font-size: clamp(0.76rem, 1.12vw, 1.05rem);
+      font-weight: 600;
+      color: rgba(255, 224, 130, 0.72);
+      text-shadow: none;
+      letter-spacing: 0.03em;
     }
     .question-banner.hidden-q { display: none; }
 
@@ -423,7 +434,7 @@
       grid-template-columns: clamp(38px, 4vw, 58px) 1fr clamp(64px, 7vw, 108px);
       align-items: center;
       gap: 10px;
-      min-height: clamp(46px, 6.2vh, 72px);
+      min-height: clamp(50px, 6.8vh, 76px);
       padding: 6px clamp(12px, 1.6vw, 22px);
       border-radius: 10px;
       background: var(--bg-tile);
@@ -436,33 +447,33 @@
       animation: ledFlipIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .answer-row.revealed-bonus {
-      border-color: rgba(255, 193, 7, 0.55);
-      background: linear-gradient(90deg, rgba(255, 193, 7, 0.09), rgba(255, 193, 7, 0.03));
-    }
-
-    @keyframes ledFlipIn {
-      0% { transform: scaleY(0.15); opacity: 0.4; filter: brightness(1.8); }
-      60% { transform: scaleY(1.03); opacity: 1; }
-      100% { transform: scaleY(1); opacity: 1; }
-    }
-
-    .ans-num {
-      font-family: var(--font-mono);
-      font-size: clamp(1.3rem, 2.4vw, 2.3rem);
-      font-weight: 800;
-      color: var(--led-amber);
-      text-align: center;
-      border-right: 2px solid rgba(255, 212, 59, 0.2);
-      padding-right: 8px;
+    .ans-text-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      overflow: hidden;
     }
     .ans-text {
-      font-size: clamp(1.05rem, 2.25vw, 2.1rem);
+      font-size: clamp(1.02rem, 2.05vw, 1.92rem);
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.08;
+    }
+    .ans-text-en {
+      font-size: clamp(0.72rem, 1.08vw, 1.02rem);
+      font-weight: 600;
+      color: rgba(255, 224, 130, 0.72);
+      text-shadow: none;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
     }
     .ans-dots {
       font-family: var(--font-mono);
@@ -490,10 +501,10 @@
     @keyframes pulseUrgent { from { opacity: 1; } to { opacity: 0.45; } }
     .final-columns { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2vw, 30px); }
     .final-col { background: #04070e; border: 2.5px solid rgba(255, 212, 59, 0.32); border-radius: 16px; padding: clamp(12px, 1.5vw, 20px); display: flex; flex-direction: column; gap: 10px; }
-    .final-col-header { display: flex; justify-content: space-between; align-items: center; font-size: clamp(1rem, 1.6vw, 1.45rem); font-weight: 700; padding-bottom: 8px; border-bottom: 2px solid rgba(255, 212, 59, 0.2); }
-    .final-row { display: grid; grid-template-columns: 1fr clamp(64px, 7vw, 96px); gap: 10px; align-items: center; min-height: clamp(46px, 6vh, 66px); padding: 6px 14px; border-radius: 10px; background: var(--bg-tile); border: 2px solid rgba(255, 212, 59, 0.22); }
+    .final-row { display: grid; grid-template-columns: 1fr clamp(64px, 7vw, 96px); gap: 10px; align-items: center; min-height: clamp(50px, 6.4vh, 72px); padding: 6px 14px; border-radius: 10px; background: var(--bg-tile); border: 2px solid rgba(255, 212, 59, 0.22); }
     .final-row.revealed { border-color: var(--led-yellow); background: linear-gradient(90deg, rgba(255, 212, 59, 0.14), rgba(255, 193, 7, 0.05)); }
-    .final-ans-text { font-size: clamp(1rem, 1.85vw, 1.7rem); font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .final-ans-text { font-size: clamp(0.98rem, 1.72vw, 1.58rem); font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.08; }
+    .final-ans-en { font-size: clamp(0.7rem, 1.0vw, 0.94rem); font-weight: 600; color: rgba(255, 224, 130, 0.72); text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
     .final-pts-val { font-family: var(--font-mono); font-size: clamp(1.2rem, 2vw, 1.9rem); font-weight: 800; text-align: right; border-left: 2px solid rgba(255, 212, 59, 0.2); padding-left: 10px; }
     .final-sum-bar { background: #04070d; border: 3px solid var(--led-yellow); border-radius: 14px; padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .final-progress-wrap { flex: 1; height: 18px; background: #141a28; border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(255, 212, 59, 0.35); }
@@ -849,7 +860,7 @@
   </div>
 
   <div id="strike-overlay"></div>
-  <div id="repeat-banner">DUBEL! BYŁO!</div>
+  <div id="repeat-banner">DUBEL! BYŁO! / DUPLICATE!</div>
 
   <div class="modal-backdrop" id="modal-pilot">
     <div class="modal-card" style="max-width:520px;text-align:center;">
@@ -901,9 +912,9 @@
     (() => {
       'use strict';
 
-      const STORAGE_KEY = 'familiada_sylwester_v4';
-      const ROOM_KEY = 'familiada_room_code_v3';
-      const BC_NAME = 'familiada_sylwester_bc_v3';
+      const STORAGE_KEY = 'familiada_sylwester_v5';
+      const ROOM_KEY = 'familiada_room_code_v5';
+      const BC_NAME = 'familiada_sylwester_bc_v5';
       const YT_VIDEO_ID = 'UxXhGKCRT8Y';
       const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -933,97 +944,124 @@
           jingleLastError: '',
           qualifiedAnnounced: { A: false, B: false },
           mainRounds: [
-            { question: 'Co najczęściej psuje się w samochodzie?', multiplier: 1, answers: [
-              { text: 'Akumulator', points: 26, revealed: false, bonus: false },
-              { text: 'Opony / koło', points: 20, revealed: false, bonus: false },
-              { text: 'Hamulce / klocki', points: 16, revealed: false, bonus: false },
-              { text: 'Żarówki / światła', points: 12, revealed: false, bonus: false },
-              { text: 'Zawieszenie', points: 10, revealed: false, bonus: false },
-              { text: 'Sprzęgło / skrzynia biegów', points: 9, revealed: false, bonus: false },
-              { text: 'Alternator / elektryka', points: 7, revealed: false, bonus: false }
+            { question: 'Wymówka, żeby nie iść na imprezę sylwestrową?', questionEn: "An excuse to skip a New Year's Eve party?", multiplier: 1, answers: [
+              { text: 'Jestem chory / chora', textEn: "I'm sick", points: 32, revealed: false, bonus: false },
+              { text: 'Zostaję w domu / śpię', textEn: 'Staying home / sleeping', points: 24, revealed: false, bonus: false },
+              { text: 'Nie mam z kim iść', textEn: 'No one to go with', points: 18, revealed: false, bonus: false },
+              { text: 'Praca / dyżur', textEn: 'Work / shift', points: 14, revealed: false, bonus: false },
+              { text: 'Brak transportu', textEn: 'No ride / transport', points: 12, revealed: false, bonus: false }
             ]},
-            { question: 'Co robi człowiek zaraz po przebudzeniu?', multiplier: 1, answers: [
-              { text: 'Sprawdza telefon', points: 28, revealed: false, bonus: false },
-              { text: 'Idzie do łazienki', points: 24, revealed: false, bonus: false },
-              { text: 'Wyłącza budzik', points: 18, revealed: false, bonus: false },
-              { text: 'Przeciąga się / ziewa', points: 12, revealed: false, bonus: false },
-              { text: 'Pije wodę / kawę', points: 10, revealed: false, bonus: false },
-              { text: 'Myje zęby / twarz', points: 8, revealed: false, bonus: false }
+            { question: 'Co najczęściej psuje się w samochodzie?', questionEn: 'What breaks down most often in a car?', multiplier: 1, answers: [
+              { text: 'Akumulator', textEn: 'Battery', points: 26, revealed: false, bonus: false },
+              { text: 'Opony / koło', textEn: 'Tires / wheel', points: 20, revealed: false, bonus: false },
+              { text: 'Hamulce / klocki', textEn: 'Brakes / brake pads', points: 16, revealed: false, bonus: false },
+              { text: 'Żarówki / światła', textEn: 'Bulbs / lights', points: 12, revealed: false, bonus: false },
+              { text: 'Zawieszenie', textEn: 'Suspension', points: 10, revealed: false, bonus: false },
+              { text: 'Sprzęgło / skrzynia', textEn: 'Clutch / gearbox', points: 9, revealed: false, bonus: false },
+              { text: 'Alternator / elektryka', textEn: 'Alternator / electrics', points: 7, revealed: false, bonus: false }
             ]},
-            { question: 'Co najczęściej robimy tuż przed północą w Sylwestra?', multiplier: 1, answers: [
-              { text: 'Odliczamy sekundy', points: 34, revealed: false, bonus: false },
-              { text: 'Otwieramy szampana', points: 24, revealed: false, bonus: false },
-              { text: 'Składamy życzenia', points: 16, revealed: false, bonus: false },
-              { text: 'Robimy zdjęcia', points: 11, revealed: false, bonus: false },
-              { text: 'Wychodzimy na zewnątrz', points: 9, revealed: false, bonus: false },
-              { text: 'Patrzymy w TV / telefon', points: 6, revealed: false, bonus: false }
+            { question: 'Gdzie Polacy najchętniej spędzają Sylwestra?', questionEn: "Where do Poles most like to spend New Year's Eve?", multiplier: 1, answers: [
+              { text: 'Domówka u znajomych', textEn: "House party at friends'", points: 36, revealed: false, bonus: false },
+              { text: 'W domu przed TV', textEn: 'At home watching TV', points: 24, revealed: false, bonus: false },
+              { text: 'Sala / bal / klub', textEn: 'Ball / club / banquet hall', points: 16, revealed: false, bonus: false },
+              { text: 'W górach', textEn: 'In the mountains', points: 14, revealed: false, bonus: false },
+              { text: 'Rynek / koncert plenerowy', textEn: 'Town square / open-air concert', points: 10, revealed: false, bonus: false }
             ]},
-            { question: 'Czego NIE chcesz usłyszeć od sąsiada 1 stycznia rano?', multiplier: 2, answers: [
-              { text: 'Było trochę za głośno', points: 34, revealed: false, bonus: false },
-              { text: 'Wezwałem policję', points: 26, revealed: false, bonus: false },
-              { text: 'Zaraz zaczynam remont', points: 18, revealed: false, bonus: false },
-              { text: 'Zostawiłeś otwarte drzwi', points: 12, revealed: false, bonus: false },
-              { text: 'Pamiętasz co wczoraj robiłeś?', points: 10, revealed: false, bonus: false }
+            { question: 'Co robi człowiek zaraz po przebudzeniu?', questionEn: 'What does a person do right after waking up?', multiplier: 2, answers: [
+              { text: 'Sprawdza telefon', textEn: 'Checks their phone', points: 28, revealed: false, bonus: false },
+              { text: 'Idzie do łazienki', textEn: 'Goes to the bathroom', points: 24, revealed: false, bonus: false },
+              { text: 'Wyłącza budzik', textEn: 'Turns off the alarm', points: 18, revealed: false, bonus: false },
+              { text: 'Przeciąga się / ziewa', textEn: 'Stretches / yawns', points: 12, revealed: false, bonus: false },
+              { text: 'Pije wodę / kawę', textEn: 'Drinks water / coffee', points: 10, revealed: false, bonus: false },
+              { text: 'Myje zęby / twarz', textEn: 'Brushes teeth / washes face', points: 8, revealed: false, bonus: false }
             ]},
-            { question: 'Co kupuje się w sklepie w ostatniej chwili 31 grudnia?', multiplier: 3, answers: [
-              { text: 'Szampana / prosecco', points: 38, revealed: false, bonus: false },
-              { text: 'Chipsy i przekąski', points: 24, revealed: false, bonus: false },
-              { text: 'Lód / napoje', points: 16, revealed: false, bonus: false },
-              { text: 'Zimne ognie / fajerwerki', points: 12, revealed: false, bonus: false },
-              { text: 'Majonez do sałatki', points: 10, revealed: false, bonus: false }
+            { question: 'Wymień lekturę szkolną', questionEn: 'Name a school required reading book', multiplier: 3, answers: [
+              { text: 'Pan Tadeusz', textEn: 'Pan Tadeusz (Sir Thaddeus)', points: 28, revealed: false, bonus: false },
+              { text: 'Lalka', textEn: 'The Doll (Lalka)', points: 22, revealed: false, bonus: false },
+              { text: 'Quo Vadis', textEn: 'Quo Vadis', points: 16, revealed: false, bonus: false },
+              { text: 'Krzyżacy', textEn: 'The Knights of the Cross', points: 13, revealed: false, bonus: false },
+              { text: 'Dziady', textEn: "Forefathers' Eve (Dziady)", points: 11, revealed: false, bonus: false },
+              { text: 'W pustyni i w puszczy', textEn: 'In Desert and Wilderness', points: 10, revealed: false, bonus: false }
             ]},
-            { question: 'Rzecz, którą najłatwiej zgubić na imprezie sylwestrowej?', multiplier: 3, answers: [
-              { text: 'Telefon', points: 30, revealed: false, bonus: false },
-              { text: 'Kieliszek / szklanka', points: 24, revealed: false, bonus: false },
-              { text: 'Kurtka / szalik', points: 18, revealed: false, bonus: false },
-              { text: 'Klucze', points: 15, revealed: false, bonus: false },
-              { text: 'Portfel / karta', points: 13, revealed: false, bonus: false }
+            { question: 'Co najczęściej robimy tuż przed północą w Sylwestra?', questionEn: "What do we most often do just before midnight on New Year's Eve?", multiplier: 3, answers: [
+              { text: 'Odliczamy sekundy', textEn: 'Count down the seconds', points: 34, revealed: false, bonus: false },
+              { text: 'Otwieramy szampana', textEn: 'Open champagne', points: 24, revealed: false, bonus: false },
+              { text: 'Składamy życzenia', textEn: 'Exchange wishes', points: 16, revealed: false, bonus: false },
+              { text: 'Robimy zdjęcia / nagrania', textEn: 'Take photos / videos', points: 11, revealed: false, bonus: false },
+              { text: 'Wychodzimy na zewnątrz', textEn: 'Go outside', points: 9, revealed: false, bonus: false },
+              { text: 'Patrzymy w TV / telefon', textEn: 'Watch TV / check phone', points: 6, revealed: false, bonus: false }
             ]},
-            { question: 'Czego najbardziej cieszymy się 1 stycznia?', multiplier: 3, answers: [
-              { text: 'Że można dłużej pospać', points: 34, revealed: false, bonus: false },
-              { text: 'Dzień wolny od pracy', points: 25, revealed: false, bonus: false },
-              { text: 'Resztki jedzenia', points: 16, revealed: false, bonus: false },
-              { text: 'Skoki / koncert w TV', points: 11, revealed: false, bonus: false },
-              { text: 'Brak kaca', points: 8, revealed: false, bonus: false },
-              { text: 'Nowy Rok / czysty start', points: 6, revealed: false, bonus: false }
+            { question: 'Rzecz, którą najłatwiej zgubić na imprezie sylwestrowej?', questionEn: "Something easiest to lose at a New Year's Eve party?", multiplier: 3, answers: [
+              { text: 'Telefon', textEn: 'Phone', points: 30, revealed: false, bonus: false },
+              { text: 'Kieliszek / szklanka', textEn: 'Glass / cup', points: 24, revealed: false, bonus: false },
+              { text: 'Kurtka / szalik', textEn: 'Jacket / scarf', points: 18, revealed: false, bonus: false },
+              { text: 'Klucze', textEn: 'Keys', points: 15, revealed: false, bonus: false },
+              { text: 'Portfel / karta', textEn: 'Wallet / card', points: 13, revealed: false, bonus: false }
             ]},
-            { question: 'Wymówka, żeby nie iść na imprezę sylwestrową?', multiplier: 3, answers: [
-              { text: 'Jestem chory', points: 32, revealed: false, bonus: false },
-              { text: 'Zostaję w domu / śpię', points: 24, revealed: false, bonus: false },
-              { text: 'Nie mam z kim iść', points: 18, revealed: false, bonus: false },
-              { text: 'Praca / dyżur', points: 14, revealed: false, bonus: false },
-              { text: 'Brak transportu', points: 12, revealed: false, bonus: false }
+            { question: 'Czego najbardziej cieszymy się 1 stycznia?', questionEn: 'What makes us happiest on January 1st?', multiplier: 3, answers: [
+              { text: 'Że można dłużej pospać', textEn: 'Sleeping in longer', points: 34, revealed: false, bonus: false },
+              { text: 'Dzień wolny od pracy', textEn: 'Day off work', points: 25, revealed: false, bonus: false },
+              { text: 'Resztki jedzenia', textEn: 'Leftover food', points: 16, revealed: false, bonus: false },
+              { text: 'Skoki / koncert w TV', textEn: 'Ski jumping / TV concert', points: 11, revealed: false, bonus: false },
+              { text: 'Brak kaca', textEn: 'No hangover', points: 8, revealed: false, bonus: false },
+              { text: 'Nowy Rok / czysty start', textEn: 'New Year / fresh start', points: 6, revealed: false, bonus: false }
             ]},
-            { question: 'Gdzie Polacy najchętniej spędzają Sylwestra?', multiplier: 3, answers: [
-              { text: 'Domówka u znajomych', points: 36, revealed: false, bonus: false },
-              { text: 'W domu przed TV', points: 24, revealed: false, bonus: false },
-              { text: 'Sala / bal / klub', points: 16, revealed: false, bonus: false },
-              { text: 'W górach', points: 14, revealed: false, bonus: false },
-              { text: 'Rynek / koncert plenerowy', points: 10, revealed: false, bonus: false }
+            { question: 'Co robimy, kiedy nie możemy zasnąć?', questionEn: "What do we do when we can't fall asleep?", multiplier: 3, answers: [
+              { text: 'Przeglądamy telefon', textEn: 'Scroll on our phone', points: 32, revealed: false, bonus: false },
+              { text: 'Przewracamy się w łóżku', textEn: 'Toss and turn in bed', points: 22, revealed: false, bonus: false },
+              { text: 'Oglądamy TV / film', textEn: 'Watch TV / a movie', points: 16, revealed: false, bonus: false },
+              { text: 'Liczymy barany', textEn: 'Count sheep', points: 12, revealed: false, bonus: false },
+              { text: 'Czytamy książkę', textEn: 'Read a book', points: 10, revealed: false, bonus: false },
+              { text: 'Idziemy po wodę / przekąskę', textEn: 'Get water / a snack', points: 8, revealed: false, bonus: false }
             ]},
-            { question: 'Co zostaje w lodówce na dzień po Sylwestrze?', multiplier: 3, answers: [
-              { text: 'Sałatka jarzynowa', points: 32, revealed: false, bonus: false },
-              { text: 'Otwarte napoje / szampan', points: 24, revealed: false, bonus: false },
-              { text: 'Wędliny i sery', points: 18, revealed: false, bonus: false },
-              { text: 'Ciasto / przekąski', points: 14, revealed: false, bonus: false },
-              { text: 'Światło i cytryna', points: 12, revealed: false, bonus: false }
+            { question: 'Wymień rzecz, którą ludzie robią w łazience.', questionEn: 'Name something people do in the bathroom.', multiplier: 3, answers: [
+              { text: 'Myją zęby', textEn: 'Brush their teeth', points: 28, revealed: false, bonus: false },
+              { text: 'Biorą prysznic / kąpiel', textEn: 'Take a shower / bath', points: 25, revealed: false, bonus: false },
+              { text: 'Korzystają z toalety', textEn: 'Use the toilet', points: 20, revealed: false, bonus: false },
+              { text: 'Siedzą w telefonie', textEn: 'Scroll on their phone', points: 13, revealed: false, bonus: false },
+              { text: 'Patrzą w lustro / czeszą się', textEn: 'Look in the mirror / brush hair', points: 8, revealed: false, bonus: false },
+              { text: 'Śpiewają pod prysznicem', textEn: 'Sing in the shower', points: 6, revealed: false, bonus: false }
             ]}
           ],
           finalQuestions: [
-            { question: 'Ulubiony napój lub drink sylwestrowy?', answers: [
-              { text: 'Szampan', points: 42 }, { text: 'Prosecco', points: 24 }, { text: 'Whisky z colą', points: 14 }, { text: 'Wódka / drinki', points: 11 }, { text: 'Pikolo', points: 6 }, { text: 'Aperol', points: 3 }
+            { question: 'Ulubiony napój sylwestrowy?', questionEn: "Favorite New Year's Eve drink?", answers: [
+              { text: 'Szampan', textEn: 'Champagne', points: 42 },
+              { text: 'Prosecco', textEn: 'Prosecco', points: 24 },
+              { text: 'Whisky z colą', textEn: 'Whiskey and Coke', points: 14 },
+              { text: 'Wódka / drinki', textEn: 'Vodka / cocktails', points: 11 },
+              { text: 'Pikolo', textEn: 'Sparkling juice (Piccolo)', points: 6 },
+              { text: 'Aperol', textEn: 'Aperol Spritz', points: 3 }
             ]},
-            { question: 'Coś, co strzela lub wybucha o północy?', answers: [
-              { text: 'Fajerwerki', points: 40 }, { text: 'Szampan', points: 34 }, { text: 'Konfetti', points: 12 }, { text: 'Zimne ognie', points: 9 }, { text: 'Balony', points: 5 }
+            { question: 'Pierwsze słowo 1 stycznia rano?', questionEn: 'First word on January 1st morning?', answers: [
+              { text: 'Wody / pić', textEn: 'Water / thirsty', points: 36 },
+              { text: 'Głowa / kac', textEn: 'Head / hangover', points: 26 },
+              { text: 'Spać / łóżko', textEn: 'Sleep / bed', points: 20 },
+              { text: 'Kawa', textEn: 'Coffee', points: 12 },
+              { text: 'Szczęśliwego Nowego Roku', textEn: 'Happy New Year', points: 6 }
             ]},
-            { question: 'Coś, co się kończy 31 grudnia?', answers: [
-              { text: 'Rok / stary rok', points: 52 }, { text: 'Kalendarz', points: 22 }, { text: 'Urlop / wolne', points: 11 }, { text: 'Cierpliwość', points: 9 }, { text: 'Pieniądze', points: 6 }
+            { question: 'Inaczej Pani', questionEn: "Another word for Lady / Ma'am", answers: [
+              { text: 'Kobieta', textEn: 'Woman', points: 38 },
+              { text: 'Dama', textEn: 'Lady', points: 26 },
+              { text: 'Dziewczyna', textEn: 'Girl', points: 15 },
+              { text: 'Panna', textEn: 'Miss / Maiden', points: 11 },
+              { text: 'Niewiasta', textEn: 'Gentlewoman / Maid', points: 6 },
+              { text: 'Królowa / madam', textEn: 'Queen / Madam', points: 4 }
             ]},
-            { question: 'Coś błyszczącego na strój sylwestrowy?', answers: [
-              { text: 'Cekiny', points: 38 }, { text: 'Brokat', points: 28 }, { text: 'Złoto / biżuteria', points: 18 }, { text: 'Srebro', points: 11 }, { text: 'Muszka / krawat', points: 5 }
+            { question: 'Co można robić po kryjomu?', questionEn: 'What can you do in secret?', answers: [
+              { text: 'Podjadać / jeść', textEn: 'Snack / eat', points: 32 },
+              { text: 'Palić papierosy', textEn: 'Smoke', points: 22 },
+              { text: 'Obgadywać / plotkować', textEn: 'Gossip', points: 16 },
+              { text: 'Pić alkohol', textEn: 'Drink alcohol', points: 12 },
+              { text: 'Podsłuchiwać / podglądać', textEn: 'Eavesdrop / peek', points: 10 },
+              { text: 'Ściągać na sprawdzianie', textEn: 'Cheat on a test', points: 8 }
             ]},
-            { question: 'Pierwsze słowo 1 stycznia rano?', answers: [
-              { text: 'Wody / pić', points: 36 }, { text: 'Głowa / kac', points: 26 }, { text: 'Spać / łóżko', points: 20 }, { text: 'Kawa', points: 12 }, { text: 'Szczęśliwego Nowego Roku', points: 6 }
+            { question: 'Wymień wymówkę spóźnialskiego.', questionEn: 'Name an excuse used by someone who is late.', answers: [
+              { text: 'Korki na drodze', textEn: 'Traffic jam', points: 38 },
+              { text: 'Autobus / tramwaj nie przyjechał', textEn: "Bus / tram didn't come", points: 24 },
+              { text: 'Zaspałem / budzik nie zadzwonił', textEn: 'Overslept / alarm failed', points: 18 },
+              { text: 'Nie mogłem znaleźć kluczy', textEn: "Couldn't find my keys", points: 10 },
+              { text: 'Szukałem miejsca parkingowego', textEn: 'Looking for parking', points: 6 },
+              { text: 'Zegarek się późnił', textEn: 'My watch was slow', points: 4 }
             ]}
           ],
           finalState: {
@@ -1033,8 +1071,8 @@
             timeLeft: 20,
             timerRunning: false,
             hideP1: false,
-            p1: Array.from({ length: 5 }, () => ({ text: '', points: 0, showText: false, showPoints: false })),
-            p2: Array.from({ length: 5 }, () => ({ text: '', points: 0, showText: false, showPoints: false })),
+            p1: Array.from({ length: 5 }, () => ({ text: '', textEn: '', points: 0, showText: false, showPoints: false })),
+            p2: Array.from({ length: 5 }, () => ({ text: '', textEn: '', points: 0, showText: false, showPoints: false })),
             celebrated200: false
           }
         };
@@ -1430,6 +1468,7 @@
           case 'FINAL_SET': {
             const row = state.finalState[p.pk][p.idx];
             if (p.text !== undefined) row.text = p.text;
+            if (p.textEn !== undefined) row.textEn = p.textEn;
             if (p.points !== undefined) row.points = Number(p.points) || 0;
             if (p.showText !== undefined) { row.showText = p.showText; if (p.showText) sfxSoft(); }
             if (p.showPoints !== undefined) { row.showPoints = p.showPoints; if (p.showPoints) Number(row.points) === 0 ? sfxZero() : sfxDing(); }
@@ -1584,28 +1623,28 @@
         const qual = getQualified();
 
         document.getElementById('tv-show-title').textContent = state.showTitle;
-        document.getElementById('tv-round-badge').textContent = isF ? 'FINAŁ' : `R${state.currentRound + 1} • ×${mult}`;
+        document.getElementById('tv-round-badge').textContent = isF ? 'FINAŁ / FINAL' : `R${state.currentRound + 1} • ×${mult}`;
         const pb = document.getElementById('tv-phase-badge');
         pb.classList.toggle('badge-steal', !isF && state.phase === 'steal');
-        pb.textContent = isF ? 'CEL: 200 PKT' : (state.phase === 'faceoff' ? 'POJEDYNEK' : (state.phase === 'play' ? `GRA: ${tName(state.activeTeam)}` : (state.phase === 'steal' ? `PRZEJĘCIE: ${tName(other(state.originalTeam))}` : 'KONIEC RUNDY')));
+        pb.textContent = isF ? 'CEL: 200 PKT / GOAL: 200' : (state.phase === 'faceoff' ? 'POJEDYNEK / FACE-OFF' : (state.phase === 'play' ? `GRA / TURN: ${tName(state.activeTeam)}` : (state.phase === 'steal' ? `PRZEJĘCIE / STEAL: ${tName(other(state.originalTeam))}` : 'KONIEC RUNDY / END OF ROUND')));
 
         const p1Sum = state.finalState.p1.reduce((a, x) => a + (x.showPoints ? Number(x.points) || 0 : 0), 0);
         const p2Sum = state.finalState.p2.reduce((a, x) => a + (x.showPoints ? Number(x.points) || 0 : 0), 0);
         const fTotal = p1Sum + p2Sum;
 
-        document.getElementById('tv-bank-label').textContent = isF ? 'SUMA' : 'PULA';
+        document.getElementById('tv-bank-label').textContent = isF ? 'SUMA / TOTAL' : 'PULA / BANK';
         document.getElementById('tv-bank-value').textContent = isF ? fTotal : bank;
         document.getElementById('tv-bank-sub').textContent = isF ? 'cel: 200 pkt' : `suma: ${raw} × ${mult}`;
 
         const qb = document.getElementById('tv-question-banner');
-        qb.textContent = r.question;
+        qb.innerHTML = `<div>${esc(r.question)}</div>${r.questionEn ? `<div class="q-en">${esc(r.questionEn)}</div>` : ''}`;
         qb.classList.toggle('hidden-q', isF || !state.showQuestionOnTV);
 
         const rib = document.getElementById('tv-status-ribbon');
         rib.className = 'status-ribbon';
-        if (!isF && state.phase === 'steal') { rib.textContent = `PRZEJĘCIE: ${tName(other(state.originalTeam))}`; rib.classList.add('steal'); }
-        else if (!isF && qual) { rib.textContent = `🏆 AWANS DO FINAŁU: ${tName(qual)}!`; rib.classList.add('qualified'); }
-        else if (!isF && (state.teamA.score === 300 || state.teamB.score === 300)) { rib.textContent = 'Dokładnie 300 pkt — brakuje 1 pkt do Finału!'; rib.classList.add('qualified'); }
+        if (!isF && state.phase === 'steal') { rib.textContent = `PRZEJĘCIE / STEAL: ${tName(other(state.originalTeam))}`; rib.classList.add('steal'); }
+        else if (!isF && qual) { rib.textContent = `🏆 AWANS DO FINAŁU / FINALIST: ${tName(qual)}!`; rib.classList.add('qualified'); }
+        else if (!isF && (state.teamA.score === 300 || state.teamB.score === 300)) { rib.textContent = 'Dokładnie 300 pkt — brakuje 1 pkt! / 1 pt short!'; rib.classList.add('qualified'); }
 
         document.getElementById('tv-main-stage').style.display = isF ? 'none' : 'grid';
         document.getElementById('tv-final-stage').style.display = isF ? 'flex' : 'none';
@@ -1616,14 +1655,21 @@
           document.getElementById('tv-score-a').textContent = state.teamA.score;
           document.getElementById('tv-name-b').textContent = state.teamB.name;
           document.getElementById('tv-score-b').textContent = state.teamB.score;
-          document.getElementById('tv-goal-a').textContent = state.teamA.score > 300 ? 'AWANS!' : (state.teamA.score === 300 ? 'Brakuje 1 pkt!' : `Do finału: ${301 - state.teamA.score}`);
-          document.getElementById('tv-goal-b').textContent = state.teamB.score > 300 ? 'AWANS!' : (state.teamB.score === 300 ? 'Brakuje 1 pkt!' : `Do finału: ${301 - state.teamB.score}`);
+          document.getElementById('tv-goal-a').textContent = state.teamA.score > 300 ? 'AWANS! / FINALIST!' : (state.teamA.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${301 - state.teamA.score} / To final: ${301 - state.teamA.score}`);
+          document.getElementById('tv-goal-b').textContent = state.teamB.score > 300 ? 'AWANS! / FINALIST!' : (state.teamB.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${301 - state.teamB.score} / To final: ${301 - state.teamB.score}`);
 
           const pa = document.getElementById('panel-team-a'), pb2 = document.getElementById('panel-team-b');
+          const pillA = document.getElementById('pill-team-a'), pillB = document.getElementById('pill-team-b');
           pa.className = 'team-panel'; pb2.className = 'team-panel';
+          pillA.textContent = 'PRZY ODPOWIEDZI / PLAYING';
+          pillB.textContent = 'PRZY ODPOWIEDZI / PLAYING';
           if (state.phase === 'play' && state.activeTeam === 'A') pa.classList.add('active');
           if (state.phase === 'play' && state.activeTeam === 'B') pb2.classList.add('active');
-          if (state.phase === 'steal') (other(state.originalTeam) === 'A' ? pa : pb2).classList.add('stealing');
+          if (state.phase === 'steal') {
+            const st = other(state.originalTeam);
+            (st === 'A' ? pa : pb2).classList.add('stealing');
+            (st === 'A' ? pillA : pillB).textContent = 'PRZEJĘCIE / STEAL';
+          }
 
           for (let i = 0; i < 3; i++) {
             document.getElementById('strikes-a').children[i].classList.toggle('on', i < state.teamA.strikes);
@@ -1637,16 +1683,19 @@
             row.className = 'answer-row' + (a.revealed ? (a.bonus ? ' revealed revealed-bonus' : ' revealed') : '');
             row.onclick = () => executeCommand('TOGGLE_ANS', { idx });
             row.innerHTML = `<div class="ans-num">${idx + 1}</div>` +
-              (a.revealed ? `<div class="ans-text led-text">${esc(a.text.toUpperCase())}</div>` : `<div class="ans-dots">....................................</div>`) +
+              (a.revealed
+                ? `<div class="ans-text-wrap"><div class="ans-text led-text">${esc(a.text.toUpperCase())}</div>${a.textEn ? `<div class="ans-text-en">${esc(a.textEn)}</div>` : ''}</div>`
+                : `<div class="ans-dots">....................................</div>`) +
               `<div class="ans-pts ${a.revealed ? 'led-text' : 'hidden-pts'}">${a.revealed ? a.points : '--'}</div>`;
             board.appendChild(row);
           });
         } else {
-          document.getElementById('tv-final-timer-label').textContent = `GRACZ ${state.finalState.activePlayer} • CZAS`;
+          document.getElementById('tv-final-team-badge').textContent = 'FINAŁ • CEL: 200 PKT / FINAL • GOAL: 200 PTS';
+          document.getElementById('tv-final-timer-label').textContent = `GRACZ ${state.finalState.activePlayer} • CZAS / PLAYER ${state.finalState.activePlayer} • TIME`;
           const te = document.getElementById('tv-final-timer');
           te.textContent = state.finalState.timeLeft;
           te.classList.toggle('urgent', state.finalState.timeLeft <= 5 && state.finalState.timeLeft > 0);
-          document.getElementById('tv-final-privacy-badge').textContent = state.finalState.hideP1 ? 'GRACZ 1 UKRYTY' : 'ODPOWIEDZI WIDOCZNE';
+          document.getElementById('tv-final-privacy-badge').textContent = state.finalState.hideP1 ? 'GRACZ 1 UKRYTY / PLAYER 1 HIDDEN' : 'ODPOWIEDZI WIDOCZNE / ANSWERS VISIBLE';
           document.getElementById('tv-final-sum-p1').textContent = state.finalState.hideP1 ? '?? PKT' : `${p1Sum} PKT`;
           document.getElementById('tv-final-sum-p2').textContent = `${p2Sum} PKT`;
           document.getElementById('tv-final-total').textContent = `${fTotal} / 200`;
@@ -1655,7 +1704,7 @@
           const wb = document.getElementById('tv-final-win-banner');
           if (fTotal >= 200) {
             wb.style.display = 'block';
-            wb.textContent = `🎉 WYGRANA W FINALE! ${state.prizeName}`;
+            wb.textContent = `🎉 WYGRANA W FINALE / FINAL WIN! ${state.prizeName}`;
             if (!state.finalState.celebrated200) { state.finalState.celebrated200 = true; launchConfetti(); sfxFanfare(); }
           } else wb.style.display = 'none';
 
@@ -1664,7 +1713,10 @@
             list.forEach((it) => {
               const sT = !hide && it.showText && it.text, sP = !hide && it.showPoints;
               const d = document.createElement('div'); d.className = 'final-row' + (sT || sP ? ' revealed' : '');
-              d.innerHTML = `<div class="${sT ? 'final-ans-text led-text' : 'ans-dots'}">${sT ? esc(it.text.toUpperCase()) : '..................'}</div><div class="final-pts-val ${sP ? 'led-text' : 'hidden-pts'}">${sP ? it.points : '--'}</div>`;
+              d.innerHTML = (sT
+                ? `<div class="ans-text-wrap"><div class="final-ans-text led-text">${esc(it.text.toUpperCase())}</div>${it.textEn ? `<div class="final-ans-en">${esc(it.textEn)}</div>` : ''}</div>`
+                : `<div class="ans-dots">..................</div>`) +
+                `<div class="final-pts-val ${sP ? 'led-text' : 'hidden-pts'}">${sP ? it.points : '--'}</div>`;
               w.appendChild(d);
             });
           };
@@ -1705,11 +1757,15 @@
             <div class="pilot-card">
               <div style="font-size:0.8rem;color:#9aa3b8;margin-bottom:4px;">PYTANIE (R${state.currentRound + 1} • ×${r.multiplier})</div>
               <div style="font-size:1.08rem;font-weight:700;color:#fff;">${esc(r.question)}</div>
+              ${r.questionEn ? `<div style="font-size:0.84rem;color:rgba(255,224,130,0.72);margin-top:2px;">${esc(r.questionEn)}</div>` : ''}
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               ${r.answers.map((a, i) => `
                 <button class="pilot-ans-btn ${a.revealed ? 'is-revealed' : ''}" data-cmd-ans="${i}">
-                  <span>${i + 1}. ${esc(a.text)}</span>
+                  <div style="display:flex;flex-direction:column;gap:1px;">
+                    <span>${i + 1}. ${esc(a.text)}</span>
+                    ${a.textEn ? `<span style="font-size:0.78rem;color:rgba(255,224,130,0.72);font-weight:600;">${esc(a.textEn)}</span>` : ''}
+                  </div>
                   <span>${a.points} ${a.revealed ? '✓' : ''}</span>
                 </button>
               `).join('')}
@@ -1749,17 +1805,19 @@
             </div>
             ${state.finalState[pk].map((row, i) => `
               <div class="pilot-card" style="display:flex;flex-direction:column;gap:6px;">
-                <div style="font-size:0.82rem;color:#9aa3b8;">${i + 1}. ${esc(state.finalQuestions[i]?.question || '')}</div>
+                <div style="font-size:0.86rem;color:#fff;font-weight:700;">${i + 1}. ${esc(state.finalQuestions[i]?.question || '')}</div>
+                ${state.finalQuestions[i]?.questionEn ? `<div style="font-size:0.76rem;color:rgba(255,224,130,0.72);margin-top:-3px;">${esc(state.finalQuestions[i].questionEn)}</div>` : ''}
                 <div style="display:grid;grid-template-columns:1fr 68px;gap:6px;">
-                  <input class="input-field" data-fp="${pk}:${i}:text" value="${esc(row.text)}" placeholder="Odpowiedź..." />
+                  <input class="input-field" data-fp="${pk}:${i}:text" value="${esc(row.text)}" placeholder="Odpowiedź PL..." />
                   <input class="input-field" type="number" data-fp="${pk}:${i}:points" value="${row.points}" />
                 </div>
+                <input class="input-field" data-fp="${pk}:${i}:textEn" value="${esc(row.textEn || '')}" placeholder="Tłumaczenie EN (opcjonalnie)..." style="font-size:0.82rem;color:rgba(255,224,130,0.88);" />
                 <div class="grid-2">
                   <button class="pilot-big-btn ${row.showText ? 'active' : ''}" data-ft="${pk}:${i}:showText">Wyślij tekst</button>
                   <button class="pilot-big-btn ${row.showPoints ? 'active' : ''}" data-ft="${pk}:${i}:showPoints">Odsłoń pkt</button>
                 </div>
                 <div class="bar-group">
-                  ${(state.finalQuestions[i]?.answers || []).map((h) => `<button class="ctrl-btn" style="font-size:0.75rem;" data-fh="${pk}:${i}:${esc(h.text)}:${h.points}">${esc(h.text)} (${h.points})</button>`).join('')}
+                  ${(state.finalQuestions[i]?.answers || []).map((h, hIdx) => `<button class="ctrl-btn" style="font-size:0.75rem;" data-fpk="${pk}" data-fidx="${i}" data-fhidx="${hIdx}">${esc(h.text)}${h.textEn ? ' / ' + esc(h.textEn) : ''} (${h.points})</button>`).join('')}
                 </div>
               </div>
             `).join('')}
@@ -1848,13 +1906,13 @@
           root.querySelector('#p-sfx-conf').onclick = () => sendCmd('SFX', { name: 'confetti' });
         } else if (pilotTab === 'final') {
           root.querySelector('#pf-p1').onclick = () => sendCmd('FINAL_PLAYER', { num: 1 });
-          root.querySelector('#pf-p2').onclick = () => sendCmd('FINAL_PLAYER', { num: 2 });
-          root.querySelector('#pf-timer').onclick = () => sendCmd('FINAL_TIMER', { op: 'toggle' });
-          root.querySelector('#pf-repeat').onclick = () => sendCmd('SFX', { name: 'repeat' });
-          root.querySelector('#pf-hide').onclick = () => sendCmd('FINAL_HIDE_P1');
-          root.querySelectorAll('[data-fp]').forEach((inp) => inp.onchange = () => {
-            const [pk, idx, k] = inp.dataset.fp.split(':');
-            sendCmd('FINAL_SET', { pk, idx: Number(idx), [k]: k === 'points' ? Number(inp.value) || 0 : inp.value });
+          root.querySelectorAll('[data-fhidx]').forEach((b) => b.onclick = () => {
+            const pk = b.dataset.fpk;
+            const idx = Number(b.dataset.fidx);
+            const hIdx = Number(b.dataset.fhidx);
+            const ans = state.finalQuestions[idx]?.answers?.[hIdx];
+            if (!ans) return;
+            sendCmd('FINAL_SET', { pk, idx, text: ans.text, textEn: ans.textEn || '', points: ans.points });
           });
           root.querySelectorAll('[data-ft]').forEach((b) => b.onclick = () => {
             const [pk, idx, k] = b.dataset.ft.split(':');
@@ -1898,8 +1956,9 @@
           <div><label>Wgraj lokalny dżingiel (opcjonalnie): </label><input class="input-field" type="file" id="ed-jfile" accept="audio/*,video/*" /></div>
           ${state.mainRounds.map((rd, ri) => `
             <div style="background:#0a0f1c;border:1px solid rgba(255,212,59,0.22);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;">
-              <input class="input-field" data-erq="${ri}" value="${esc(rd.question)}" />
-              <div class="grid-2">${rd.answers.map((a, ai) => `<div style="display:grid;grid-template-columns:1fr 60px;gap:4px;"><input class="input-field" data-eat="${ri}:${ai}" value="${esc(a.text)}" /><input class="input-field" type="number" data-eap="${ri}:${ai}" value="${a.points}" /></div>`).join('')}</div>
+              <input class="input-field" data-erq="${ri}" value="${esc(rd.question)}" placeholder="Pytanie PL" />
+              <input class="input-field" data-erqen="${ri}" value="${esc(rd.questionEn || '')}" placeholder="Pytanie EN (opcjonalnie)" style="font-size:0.84rem;color:rgba(255,224,130,0.88);" />
+              <div class="grid-2">${rd.answers.map((a, ai) => `<div style="display:grid;grid-template-columns:1fr 60px;gap:4px;"><input class="input-field" data-eat="${ri}:${ai}" value="${esc(a.text)}" placeholder="Odpowiedź PL" /><input class="input-field" type="number" data-eap="${ri}:${ai}" value="${a.points}" /><input class="input-field" style="grid-column:1 / -1;font-size:0.8rem;color:rgba(255,224,130,0.88);" data-eaten="${ri}:${ai}" value="${esc(a.textEn || '')}" placeholder="Tłumaczenie EN" /></div>`).join('')}</div>
             </div>
           `).join('')}
         `;
@@ -1918,7 +1977,9 @@
         state.teamB.name = document.getElementById('ed-nb').value.trim() || 'Drużyna 2';
         state.jingleSource = document.getElementById('ed-jsrc').value;
         document.querySelectorAll('[data-erq]').forEach((i) => { state.mainRounds[Number(i.dataset.erq)].question = i.value; });
+        document.querySelectorAll('[data-erqen]').forEach((i) => { state.mainRounds[Number(i.dataset.erqen)].questionEn = i.value; });
         document.querySelectorAll('[data-eat]').forEach((i) => { const [ri, ai] = i.dataset.eat.split(':').map(Number); state.mainRounds[ri].answers[ai].text = i.value; });
+        document.querySelectorAll('[data-eaten]').forEach((i) => { const [ri, ai] = i.dataset.eaten.split(':').map(Number); state.mainRounds[ri].answers[ai].textEn = i.value; });
         document.querySelectorAll('[data-eap]').forEach((i) => { const [ri, ai] = i.dataset.eap.split(':').map(Number); state.mainRounds[ri].answers[ai].points = Number(i.value) || 0; });
         broadcastState(); document.getElementById('modal-editor').classList.remove('open'); showToast('Zapisano zmiany!');
       };
