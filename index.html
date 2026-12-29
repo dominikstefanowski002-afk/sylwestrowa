@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sylwestrowa Familiada</title>
+  <!-- PeerJS do zdalnego pilota na telefonie (WebRTC) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
     :root {
@@ -38,11 +39,15 @@
     }
 
     button, input, select, textarea { font-family: inherit; color: inherit; }
-    button { cursor: pointer; border: none; transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease; }
+    button {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+    }
     button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* ========== CONFETTI CANVAS ========== */
+    /* ========== CANVAS KONFETTI ========== */
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -52,7 +57,7 @@
       z-index: 900;
     }
 
-    /* ========== TV MODE LAYOUT ========== */
+    /* ========== TRYB TV ========== */
     #tv-app {
       min-height: 100vh;
       display: flex;
@@ -72,15 +77,15 @@
       z-index: 100;
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
-    .tv-topbar.hidden-bar {
-      display: none;
-    }
+    .tv-topbar.hidden-bar { display: none; }
+
     .bar-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
     }
+
     .btn {
       background: #162440;
       border: 1px solid #2a3e66;
@@ -92,10 +97,18 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
     .btn:hover { background: #1f3359; }
-    .btn-gold { background: linear-gradient(180deg, #f5c542, #c48e00); color: #111; border-color: #ffe07d; }
-    .btn-gold:hover { filter: brightness(1.08); background: linear-gradient(180deg, #f5c542, #c48e00); }
+    .btn-gold {
+      background: linear-gradient(180deg, #f5c542, #c48e00);
+      color: #111;
+      border-color: #ffe07d;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      background: linear-gradient(180deg, #f5c542, #c48e00);
+    }
     .btn-blue { background: #1d4ed8; border-color: #3b82f6; }
     .btn-blue:hover { background: #2563eb; }
     .btn-red { background: #991b1b; border-color: #ef4444; }
@@ -123,13 +136,13 @@
     .dot.ok { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .dot.warn { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
 
-    /* Reveal bar hover button when hidden */
+    /* Subtelny przycisk przywrócenia paska po ukryciu (H) */
     #bar-restore-btn {
       position: fixed;
       top: 10px;
       right: 10px;
       z-index: 120;
-      opacity: 0.14;
+      opacity: 0.16;
       background: rgba(10, 20, 40, 0.9);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -140,7 +153,7 @@
     #bar-restore-btn:hover { opacity: 1; }
     .bar-is-hidden #bar-restore-btn { display: inline-flex; }
 
-    /* TV STAGE */
+    /* SCENA TV */
     .tv-stage {
       flex: 1;
       display: flex;
@@ -156,6 +169,7 @@
 
     .tv-brand {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
       gap: 14px;
@@ -169,6 +183,7 @@
       font-size: clamp(22px, 3vw, 42px);
       color: var(--led-bright);
       text-shadow: 0 0 18px rgba(255, 210, 77, 0.7), 0 3px 0 #704800;
+      text-align: center;
     }
     .round-badge {
       font-family: var(--font-led);
@@ -185,7 +200,7 @@
     .round-badge.mult-2 { background: linear-gradient(180deg, #d97706, #92400e); border-color: #fde68a; }
     .round-badge.mult-3 { background: linear-gradient(180deg, #dc2626, #7f1d1d); border-color: #fca5a5; }
 
-    /* MAIN GRID: Team A | Board | Team B */
+    /* UKŁAD GŁÓWNY: Drużyna A | Tablica | Drużyna B */
     .tv-main-grid {
       width: 100%;
       display: grid;
@@ -257,7 +272,7 @@
     .team-status.steal { background: rgba(239, 68, 68, 0.25); color: #fecaca; animation: pulse 1s infinite alternate; }
     .team-status.qual { background: rgba(34, 197, 94, 0.25); color: #bbf7d0; }
 
-    /* FAMILIADA LED BOARD */
+    /* TABLICA LED */
     .board-frame {
       background: linear-gradient(180deg, #102042, #070d1b);
       border: 5px solid #c99700;
@@ -357,9 +372,7 @@
       color: var(--led-dim);
       cursor: pointer;
     }
-    .answer-row.hidden-slot:hover {
-      border-color: #4f6ca3;
-    }
+    .answer-row.hidden-slot:hover { border-color: #4f6ca3; }
     .answer-row.no-pot {
       border-color: #475569;
       background: rgba(20, 29, 46, 0.92);
@@ -395,6 +408,7 @@
 
     .board-footer-info {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
@@ -428,7 +442,7 @@
       text-shadow: 0 0 10px rgba(255, 0, 0, 0.85);
     }
 
-    /* STEAL & QUALIFICATION BANNERS */
+    /* BANERY INFORMACYJNE */
     .tv-banner {
       display: none;
       width: 100%;
@@ -462,7 +476,16 @@
       border: 3px solid #93c5fd;
     }
 
-    /* ========== FINAL ROUND BOARD ========== */
+    /* ========== TABLICA FINAŁOWA ========== */
+    #main-game-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #main-game-wrap.hidden {
+      display: none !important;
+    }
     #final-board-wrap {
       display: none;
       width: 100%;
@@ -548,7 +571,9 @@
       font-weight: 800;
       text-transform: uppercase;
       min-height: 58px;
+      margin-bottom: 8px;
     }
+    .final-slot:last-child { margin-bottom: 0; }
     .final-slot.revealed {
       border-color: var(--gold);
       background: #1d1604;
@@ -578,7 +603,7 @@
       text-shadow: 0 0 18px rgba(255, 210, 77, 0.8);
     }
 
-    /* ========== BIG STRIKE X OVERLAY ========== */
+    /* ========== NAKŁADKA DUŻYCH X ========== */
     #strike-overlay {
       position: fixed;
       inset: 0;
@@ -610,7 +635,7 @@
       animation: strikeShake 0.42s ease;
     }
 
-    /* ========== JINGLE VIDEO OVERLAY ========== */
+    /* ========== NAKŁADKA DŻINGLA ========== */
     #jingle-overlay {
       position: fixed;
       inset: 0;
@@ -655,7 +680,7 @@
       display: block;
     }
 
-    /* ========== MODALS ========== */
+    /* ========== OKNA MODALNE ========== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -741,7 +766,7 @@
       text-align: center;
     }
 
-    /* Form elements */
+    /* Pola formularzy */
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 12px; color: #cbd5e1; font-weight: 600; }
     .input {
@@ -787,7 +812,7 @@
       color: #e2e8f0;
     }
 
-    /* Toast */
+    /* Powiadomienie toast */
     #toast {
       position: fixed;
       bottom: 20px;
@@ -809,7 +834,7 @@
     }
     #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-    /* ========== PILOT / HOST MODE ========== */
+    /* ========== TRYB PILOTA / PANELU PROWADZĄCEGO ========== */
     #pilot-app {
       display: none;
       min-height: 100vh;
@@ -942,7 +967,7 @@
     .cheat-chip:hover { border-color: var(--gold); }
     .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    /* Animations */
+    /* Animacje */
     @keyframes flipReveal {
       0% { transform: scaleY(0.1); opacity: 0.4; }
       60% { transform: scaleY(1.06); }
@@ -975,7 +1000,7 @@
 <body>
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- ==================== TV MODE ==================== -->
+  <!-- ==================== TRYB TV ==================== -->
   <div id="tv-app">
     <button id="bar-restore-btn" title="Pokaż pasek (H)">☰ Pasek (H)</button>
 
@@ -1009,8 +1034,8 @@
 
       <div class="tv-banner" id="tv-banner"></div>
 
-      <!-- MAIN BOARD VIEW -->
-      <div id="main-game-wrap" style="width:100%; display:flex; flex-direction:column; gap:12px;">
+      <!-- GŁÓWNA TABLICA GRY -->
+      <div id="main-game-wrap">
         <div class="tv-main-grid">
           <div class="team-card" id="team-card-A">
             <div class="team-name" id="tv-name-A">Drużyna A</div>
@@ -1052,7 +1077,7 @@
         </div>
       </div>
 
-      <!-- FINAL BOARD VIEW -->
+      <!-- TABLICA FINAŁOWA -->
       <section id="final-board-wrap">
         <div class="final-header">
           <div class="final-title">FINAŁ • CEL: 200 PKT</div>
@@ -1083,10 +1108,10 @@
     </main>
   </div>
 
-  <!-- STRIKE X OVERLAY -->
+  <!-- NAKŁADKA SKUCHY (X) -->
   <div id="strike-overlay"></div>
 
-  <!-- JINGLE OVERLAY -->
+  <!-- NAKŁADKA DŻINGLA -->
   <div id="jingle-overlay">
     <div class="jingle-frame-wrap" id="jingle-media-slot"></div>
     <div class="bar-group" id="jingle-overlay-controls">
@@ -1096,7 +1121,7 @@
     </div>
   </div>
 
-  <!-- QR PILOT MODAL -->
+  <!-- MODAL: PILOT QR -->
   <div class="modal-backdrop" id="qr-modal">
     <div class="modal">
       <div class="modal-header">
@@ -1127,7 +1152,7 @@
     </div>
   </div>
 
-  <!-- EDITOR MODAL -->
+  <!-- MODAL: EDYTOR -->
   <div class="modal-backdrop" id="editor-modal">
     <div class="modal" style="width:min(96vw, 880px);">
       <div class="modal-header">
@@ -1184,7 +1209,7 @@
     </div>
   </div>
 
-  <!-- ==================== PILOT / HOST MODE ==================== -->
+  <!-- ==================== TRYB PILOTA / PANELU PROWADZĄCEGO ==================== -->
   <div id="pilot-app">
     <header class="pilot-header">
       <div class="pilot-top-row">
@@ -1205,21 +1230,35 @@
     <main class="pilot-body" id="pilot-body"></main>
   </div>
 
+  <!-- POTWIERDZENIE WŁASNE (zamiast confirm) -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal" style="width:min(94vw, 420px);">
+      <div class="modal-header">
+        <h2 id="confirm-title">Potwierdzenie</h2>
+      </div>
+      <div class="modal-body" id="confirm-message" style="font-size:15px; line-height:1.45;"></div>
+      <div class="modal-footer">
+        <button class="btn" id="btn-confirm-cancel">Anuluj</button>
+        <button class="btn btn-red" id="btn-confirm-ok">Potwierdź</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
     (() => {
       'use strict';
 
-      // ================= CONSTANTS =================
+      // ================= STAŁE KONFIGURACYJNE =================
       const YT_VIDEO_ID = 'UxXhGKCRT8Y';
-      const YT_URL = `https://www.youtube.com/watch?v=${YT_VIDEO_ID}`;
       const JINGLE_AUTOSTOP_MS = 21500;
-      const STORAGE_STATE_KEY = 'familiada_sylwester_state_v3';
-      const STORAGE_CODE_KEY = 'familiada_sylwester_room_v3';
-      const BC_NAME = 'familiada_sylwester_bc_v3';
+      const STORAGE_STATE_KEY = 'familiada_sylwester_state_v4';
+      const STORAGE_CODE_KEY = 'familiada_sylwester_room_v4';
+      const BC_NAME = 'familiada_sylwester_bc_v4';
       const PEER_PREFIX = 'familiada-sylw-';
 
+      // Baza 10 pytań głównych (każde sumuje się równo do 100 pkt)
       const DEFAULT_QUESTIONS = [
         {
           q: 'Co najczęściej psuje się w samochodzie?',
@@ -1334,6 +1373,7 @@
         }
       ];
 
+      // 5 pytań finałowych z podpowiedziami
       const DEFAULT_FINAL_QUESTIONS = [
         {
           q: 'Zwierzę, które kojarzy się z zimą?',
@@ -1387,7 +1427,7 @@
         }
       ];
 
-      // ================= HELPERS =================
+      // ================= FUNKCJE POMOCNICZE =================
       const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
       const escapeHtml = (str) => String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1417,13 +1457,31 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), dur);
       }
 
-      // ================= URL MODE DETECTION =================
+      let confirmCallback = null;
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onOk;
+        document.getElementById('confirm-modal').classList.add('open');
+      }
+      document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.remove('open');
+        confirmCallback = null;
+      });
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.remove('open');
+        const cb = confirmCallback;
+        confirmCallback = null;
+        if (typeof cb === 'function') cb();
+      });
+
+      // ================= WYKRYWANIE TRYBU Z URL =================
       const params = new URLSearchParams(window.location.search);
       const isHostPopup = params.get('host') === '1';
       const urlPilotCode = (params.get('pilot') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       const isPilotMode = isHostPopup || params.has('pilot');
 
-      // ================= INITIAL STATE =================
+      // ================= STAN POCZĄTKOWY =================
       function createDefaultState() {
         return {
           mode: 'game', // 'game' | 'final'
@@ -1435,17 +1493,17 @@
           multiplierOverride: 'auto', // 'auto' | 1 | 2 | 3
           roundPot: 0,
           strikes: 0,
-          activeTeam: 'A', // 'A' | 'B' | null
-          stealTeam: null, // 'A' | 'B' | null
-          revealed: [], // boolean[] for current question
-          revealedNoPot: [], // boolean[] revealed without adding to pot
-          banner: null, // { type: 'gold'|'red'|'warn300', text: '' }
+          activeTeam: 'A',
+          stealTeam: null,
+          revealed: [],
+          revealedNoPot: [],
+          banner: null,
           qualifiedNotified: { A: false, B: false },
           jingleMode: 'video', // 'video' | 'bg'
           jinglePlaying: false,
           final: {
-            activePlayer: 1, // 1 | 2
-            activeQ: 0, // 0..4
+            activePlayer: 1,
+            activeQ: 0,
             hideP1: false,
             timer: 20,
             timerPreset: 20,
@@ -1528,7 +1586,7 @@
         return s1 + s2;
       }
 
-      // ================= AUDIO SYNTH (Web Audio API) =================
+      // ================= SYNTEZATOR DŹWIĘKÓW (Web Audio API) =================
       let audioCtx = null;
       function ensureAudio() {
         try {
@@ -1599,7 +1657,7 @@
         seq.forEach(([f, d, t]) => tone(f, d, 'triangle', 0.22, t));
       }
 
-      // ================= CONFETTI =================
+      // ================= KONFETTI =================
       const confettiCanvas = document.getElementById('confetti-canvas');
       const confettiCtx = confettiCanvas.getContext('2d');
       let confettiPieces = [];
@@ -1654,14 +1712,14 @@
         }
       }
 
-      // ================= SYNC (BroadcastChannel + PeerJS) =================
+      // ================= SYNCHRONIZACJA (BroadcastChannel + PeerJS) =================
       let bc = null;
       try { bc = new BroadcastChannel(BC_NAME); } catch (_) {}
 
       let roomCode = '';
       let peer = null;
-      let tvConnections = []; // PeerJS DataConnections on TV
-      let pilotConn = null;   // PeerJS DataConnection on Pilot
+      let tvConnections = [];
+      let pilotConn = null;
       let pilotKeepAlive = null;
 
       function getOrCreateRoomCode() {
@@ -1783,7 +1841,7 @@
           if (bc) {
             try { bc.postMessage(msg); } catch (_) {}
           }
-          try { localStorage.setItem('familiada_cmd_ping', JSON.stringify({ ...msg, t: Date.now(), r: Math.random() })); } catch (_) {}
+          try { localStorage.setItem('familiada_cmd_ping_v4', JSON.stringify({ ...msg, t: Date.now(), r: Math.random() })); } catch (_) {}
           return;
         }
         if (pilotConn && pilotConn.open) {
@@ -1793,7 +1851,7 @@
         }
       }
 
-      // ================= TV ACTIONS / STATE MACHINE =================
+      // ================= AKCJE / LOGIKA GRY (TV) =================
       function pushUndo() {
         const snap = deepClone({
           mode: state.mode,
@@ -2207,7 +2265,7 @@
         saveAndBroadcast();
       }
 
-      // ================= RENDER TV =================
+      // ================= RENDEROWANIE TV =================
       function renderTv() {
         if (isPilotMode) return;
         const mult = getMultiplier();
@@ -2241,14 +2299,14 @@
 
         const mainWrap = document.getElementById('main-game-wrap');
         const finalWrap = document.getElementById('final-board-wrap');
-        if (state.mode === 'final') {
-          mainWrap.classList.add('hidden');
-          finalWrap.classList.add('active');
+        const isFinal = state.mode === 'final';
+        mainWrap.hidden = isFinal;
+        mainWrap.classList.toggle('hidden', isFinal);
+        finalWrap.classList.toggle('active', isFinal);
+        if (isFinal) {
           renderTvFinal();
         } else {
-          mainWrap.classList.remove('hidden');
-          finalWrap.classList.remove('active');
-          renderTvMain(q, mult);
+          renderTvMain(q);
         }
       }
 
@@ -2342,7 +2400,7 @@
         document.getElementById('tv-final-total').textContent = total;
       }
 
-      // ================= QR MODAL & EDITOR =================
+      // ================= MODAL QR I EDYTOR =================
       function renderQrModal() {
         if (!roomCode) roomCode = getOrCreateRoomCode();
         const url = getPilotUrl(roomCode);
@@ -2379,7 +2437,7 @@
           const card = document.createElement('div');
           card.className = 'editor-q-card';
           card.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong style="color:var(--led-bright);">Runda ${qi + 1} <span style="font-size:12px; color:${sum === 100 ? '#4ade80' : '#fbbf24'};">(Suma: ${sum} pkt)</span></strong>
               <div class="bar-group">
                 <button class="btn" data-ed-add-ans="${qi}">+ Odpowiedź</button>
@@ -2415,6 +2473,12 @@
           inp.addEventListener('input', (e) => {
             const [qi, ai] = e.target.dataset.edApts.split('-').map(Number);
             draftQuestions[qi].answers[ai].pts = Number(e.target.value) || 0;
+            const sum = draftQuestions[qi].answers.reduce((a, b) => a + (Number(b.pts) || 0), 0);
+            const sumSpan = e.target.closest('.editor-q-card').querySelector('strong span');
+            if (sumSpan) {
+              sumSpan.textContent = `(Suma: ${sum} pkt)`;
+              sumSpan.style.color = sum === 100 ? '#4ade80' : '#fbbf24';
+            }
           });
         });
         container.querySelectorAll('[data-ed-add-ans]').forEach((btn) => {
@@ -2448,10 +2512,9 @@
         });
       }
 
-      // ================= PILOT / HOST RENDERING =================
+      // ================= RENDEROWANIE PILOTA / PANELU =================
       let pilotTab = 'game';
       let pilotState = deepClone(state);
-      let pilotConnOk = false;
 
       function updatePilotConnUi(status, text) {
         const dot = document.getElementById('pilot-conn-dot');
@@ -2459,7 +2522,6 @@
         if (!dot || !txt) return;
         dot.className = status === 'ok' ? 'dot ok' : status === 'warn' ? 'dot warn' : 'dot';
         txt.textContent = text;
-        pilotConnOk = status === 'ok';
       }
 
       function initPilotMode() {
@@ -2580,7 +2642,6 @@
         const body = document.getElementById('pilot-body');
         if (!body) return;
 
-        // Avoid breaking typing focus on Settings / Final inputs
         const ae = document.activeElement;
         if (ae && body.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) {
           return;
@@ -2623,7 +2684,7 @@
 
             <div class="pilot-card">
               <div class="pilot-grid-2">
-                <button class="pilot-btn-lg btn-red" data-cmd="STRIKE">✖ SKUCHА (${st.strikes}/3)</button>
+                <button class="pilot-btn-lg btn-red" data-cmd="STRIKE">✖ SKUCHA (${st.strikes}/3)</button>
                 <button class="pilot-btn-lg btn" data-cmd="RESET_STRIKES">Zeruj X</button>
               </div>
               <div class="pilot-grid-2">
@@ -2770,13 +2831,12 @@
             showToast('Zaktualizowano nazwy drużyn');
           });
           document.getElementById('btn-p-reset-game').addEventListener('click', () => {
-            if (confirm('Na pewno zresetować punkty i zacząć od Rundy 1?')) {
+            openConfirm('Nowa gra', 'Na pewno zresetować punkty i zacząć od Rundy 1?', () => {
               sendPilotCommand('RESET_GAME');
-            }
+            });
           });
         }
 
-        // Bind generic pilot command buttons
         body.querySelectorAll('[data-cmd]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const cmd = btn.dataset.cmd;
@@ -2794,11 +2854,10 @@
         });
       }
 
-      // ================= INIT TV MODE LISTENERS =================
+      // ================= INICJALIZACJA TRYBU TV =================
       function initTvMode() {
         document.addEventListener('click', () => ensureAudio(), { once: true });
 
-        // BroadcastChannel & storage listener for local host popup
         if (bc) {
           bc.onmessage = (ev) => {
             if (ev.data && ev.data.type === 'CMD') {
@@ -2807,7 +2866,7 @@
           };
         }
         window.addEventListener('storage', (ev) => {
-          if (ev.key === 'familiada_cmd_ping' && ev.newValue) {
+          if (ev.key === 'familiada_cmd_ping_v4' && ev.newValue) {
             try {
               const d = JSON.parse(ev.newValue);
               if (d && d.type === 'CMD') applyCommand(d.action, d.payload);
@@ -2815,7 +2874,6 @@
           }
         });
 
-        // Topbar buttons
         document.getElementById('btn-jingle').addEventListener('click', () => applyCommand('PLAY_JINGLE'));
         document.getElementById('btn-stop-jingle').addEventListener('click', () => applyCommand('STOP_JINGLE'));
         document.getElementById('btn-synth-jingle').addEventListener('click', () => { stopJingle(); playOfflineJingleSfx(); });
@@ -2833,10 +2891,12 @@
           document.getElementById('qr-modal').classList.add('open');
         });
         document.getElementById('btn-copy-pilot-url').addEventListener('click', () => {
-          const val = document.getElementById('modal-pilot-url').value;
-          if (navigator.clipboard) {
-            navigator.clipboard.writeText(val).then(() => showToast('Skopiowano link pilota!')).catch(() => showToast('Zaznacz i skopiuj ręcznie'));
-          } else {
+          const inp = document.getElementById('modal-pilot-url');
+          inp.select();
+          try {
+            const ok = document.execCommand('copy');
+            showToast(ok ? 'Skopiowano link pilota!' : 'Zaznacz i skopiuj link ręcznie');
+          } catch (_) {
             showToast('Zaznacz i skopiuj link ręcznie');
           }
         });
@@ -2854,12 +2914,10 @@
 
         document.getElementById('btn-open-editor').addEventListener('click', openEditor);
 
-        // Close modals
         document.querySelectorAll('[data-close]').forEach((btn) => {
           btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
         });
 
-        // Fullscreen & hide bar
         const toggleBar = () => {
           const bar = document.getElementById('tv-topbar');
           bar.classList.toggle('hidden-bar');
@@ -2876,7 +2934,6 @@
         document.getElementById('bar-restore-btn').addEventListener('click', toggleBar);
         document.getElementById('btn-fullscreen').addEventListener('click', toggleFs);
 
-        // Editor buttons
         document.getElementById('btn-add-q').addEventListener('click', () => {
           draftQuestions.push({
             q: 'Nowe pytanie',
@@ -2888,10 +2945,10 @@
           renderEditorQuestions();
         });
         document.getElementById('btn-reset-questions').addEventListener('click', () => {
-          if (confirm('Przywrócić domyślną bazę 10 pytań?')) {
+          openConfirm('Przywróć pytania', 'Przywrócić domyślną bazę 10 pytań?', () => {
             draftQuestions = deepClone(DEFAULT_QUESTIONS);
             renderEditorQuestions();
-          }
+          });
         });
         document.getElementById('btn-export-json').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(draftQuestions, null, 2)], { type: 'application/json' });
@@ -2952,7 +3009,6 @@
           showToast('Zapisano zmiany!');
         });
 
-        // Keyboard shortcuts on TV
         window.addEventListener('keydown', (e) => {
           if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
           const k = e.key.toLowerCase();
@@ -2983,7 +3039,7 @@
         initTvPeer();
       }
 
-      // ================= BOOT =================
+      // ================= START =================
       window.addEventListener('DOMContentLoaded', () => {
         if (isPilotMode) initPilotMode();
         else initTvMode();
