@@ -929,7 +929,7 @@
       bottom: 78px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 300;
+      z-index: 1000;
       background: #131926;
       border: 2px solid var(--led-yellow);
       color: var(--led-yellow);
@@ -979,7 +979,7 @@
             <div class="curtain-team-score led-text" id="curtain-score-b">0</div>
           </div>
         </div>
-        <div class="curtain-goal">Cel do Finału: ponad 300 pkt • Final qualification: over 300 pts</div>
+        <div class="curtain-goal">Cel do Finału: ponad 1000 pkt • Final qualification: over 1000 pts</div>
       </div>
 
       <header class="tv-header">
@@ -1592,15 +1592,15 @@
       function other(t) { return t === 'A' ? 'B' : 'A'; }
       function tName(t) { return t === 'A' ? state.teamA.name : state.teamB.name; }
       function getQualified() {
-        const a = state.teamA.score > 300, b = state.teamB.score > 300;
+        const a = state.teamA.score > 1000, b = state.teamB.score > 1000;
         if (!a && !b) return null;
         if (a && b) return state.teamA.score >= state.teamB.score ? 'A' : 'B';
         return a ? 'A' : 'B';
       }
 
       function checkQualCelebration() {
-        if (state.teamA.score > 300 && !state.qualifiedAnnounced.A) { state.qualifiedAnnounced.A = true; launchConfetti(); sfxFanfare(); }
-        if (state.teamB.score > 300 && !state.qualifiedAnnounced.B) { state.qualifiedAnnounced.B = true; launchConfetti(); sfxFanfare(); }
+        if (state.teamA.score > 1000 && !state.qualifiedAnnounced.A) { state.qualifiedAnnounced.A = true; launchConfetti(); sfxFanfare(); }
+        if (state.teamB.score > 1000 && !state.qualifiedAnnounced.B) { state.qualifiedAnnounced.B = true; launchConfetti(); sfxFanfare(); }
       }
 
       function executeCommand(action, p = {}) {
@@ -1999,7 +1999,7 @@
         rib.className = 'status-ribbon';
         if (!isF && state.phase === 'steal') { rib.textContent = `PRZEJĘCIE / STEAL: ${tName(other(state.originalTeam))}`; rib.classList.add('steal'); }
         else if (!isF && qual) { rib.textContent = `🏆 AWANS DO FINAŁU / FINALIST: ${tName(qual)}!`; rib.classList.add('qualified'); }
-        else if (!isF && (state.teamA.score === 300 || state.teamB.score === 300)) { rib.textContent = 'Dokładnie 300 pkt — brakuje 1 pkt do Finału! / 1 pt short!'; rib.classList.add('qualified'); }
+        else if (!isF && (state.teamA.score === 1000 || state.teamB.score === 1000)) { rib.textContent = 'Dokładnie 1000 pkt — brakuje 1 pkt do Finału! / 1 pt short!'; rib.classList.add('qualified'); }
 
         const mainStageEl = document.getElementById('tv-main-stage');
         const finalStageEl = document.getElementById('tv-final-stage');
@@ -2013,8 +2013,8 @@
           document.getElementById('tv-score-a').textContent = state.teamA.score;
           document.getElementById('tv-name-b').textContent = state.teamB.name;
           document.getElementById('tv-score-b').textContent = state.teamB.score;
-          document.getElementById('tv-goal-a').textContent = state.teamA.score > 300 ? 'AWANS! / FINALIST!' : (state.teamA.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${1001 - state.teamA.score} pkt`);
-          document.getElementById('tv-goal-b').textContent = state.teamB.score > 300 ? 'AWANS! / FINALIST!' : (state.teamB.score === 300 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${1001 - state.teamB.score} pkt`);
+          document.getElementById('tv-goal-a').textContent = state.teamA.score > 1000 ? 'AWANS! / FINALIST!' : (state.teamA.score === 1000 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${1001 - state.teamA.score} pkt`);
+          document.getElementById('tv-goal-b').textContent = state.teamB.score > 1000 ? 'AWANS! / FINALIST!' : (state.teamB.score === 1000 ? 'Brakuje 1 pkt! / 1 pt short!' : `Do finału: ${1001 - state.teamB.score} pkt`);
 
           const pa = document.getElementById('panel-team-a'), pb2 = document.getElementById('panel-team-b');
           const pillA = document.getElementById('pill-team-a'), pillB = document.getElementById('pill-team-b');
